@@ -1,0 +1,45 @@
+name: smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kernel/go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: check
+        run: make check
+      - name: build
+        run: make build
+      - name: smoke
+        run: |
+          ./bin/medjed version
+          ./bin/medjed --help
+          ./bin/medjed recon rules --json > /dev/null
+          ./bin/medjed proxy --help
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: make hygiene
+      - run: make osv-test

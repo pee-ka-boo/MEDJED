@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MEDJED — typed security action platform</title>
+    <meta name="description" content="MEDJED is an action platform for authorized security research: typed actions, sandboxed execution, a hash-chained ledger, content-addressed evidence, and tamper-evident seals.">
+    <meta property="og:title" content="MEDJED — In. Done. Gone.">
+    <meta property="og:description" content="Typed offensive-security actions, sandboxed execution, a hash-chained ledger, and verifiable evidence.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pee-ka-boo.github.io/MEDJED/">
+    <meta property="og:site_name" content="MEDJED">
+    <meta property="og:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png?v=3">
+    <meta property="og:image:url" content="https://pee-ka-boo.github.io/MEDJED/og-image.png?v=3">
+    <meta property="og:image:secure_url" content="https://pee-ka-boo.github.io/MEDJED/og-image.png?v=3">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="MEDJED — In. Done. Gone.">
+    <meta itemprop="image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png?v=3">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MEDJED — In. Done. Gone.">
+    <meta name="twitter:description" content="Typed offensive-security actions, sandboxed execution, a hash-chained ledger, and verifiable evidence.">
+    <meta name="twitter:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png?v=3">
+    <meta name="twitter:image:alt" content="MEDJED — In. Done. Gone.">
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://pee-ka-boo.github.io/MEDJED/">
+    <link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
+    <link rel="icon" href="favicon-dark.svg?v=8" media="(prefers-color-scheme: dark)" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="MEDJED home">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
+            <img class="brand-mark" src="medjed-mark.svg" alt="">
+          </picture>
+          <span class="brand-word">MEDJED</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#overview">Overview</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#skills">Skills</a>
+          <a href="#toolkit">Toolkit</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="#docs">Docs</a>
+          <a class="nav-cta" href="https://github.com/pee-ka-boo/MEDJED">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Authorized security research</p>
+            <h1>MEDJED</h1>
+            <p class="tagline">In. Done. Gone.</p>
+            <p class="lede">
+              MEDJED turns target-facing tools into typed actions. The Go kernel
+              validates every parameter, renders <code>argv</code> itself, runs the
+              tool in a constrained local environment, and records decisions and
+              results in a hash-chained ledger. Evidence lives by SHA-256 digest so
+              reviewers can verify what ran against what was retained.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="https://github.com/pee-ka-boo/MEDJED">View Source</a>
+              <a class="button secondary" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/METHODOLOGY.md">Read Methodology</a>
+            </div>
+            <ul class="chips" aria-label="Project facts">
+              <li>Go 1.26+ kernel</li>
+              <li>Python 3.11+ engines</li>
+              <li>28 active manifests + 3 built-ins</li>
+              <li>AGPL-3.0-or-later</li>
+            </ul>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-frame">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
+                <img src="medjed-mark.svg" alt="">
+              </picture>
+              <pre class="art-ledger"><span class="dim">ledger/</span>engagement.jsonl
+<span class="dim">evidence/</span>&lt;sha256&gt;
+<span class="dim">seal</span>  ledger · count · tail
+<span class="dim">verify</span> chain · digest · seal</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Project at a glance">
+        <div class="wrap stats-grid">
+          <div class="stat"><strong>28</strong><span>Active Manifests + 3 Built-ins</span></div>
+          <div class="stat"><strong>48</strong><span>Recon Rules · 30 Parsers</span></div>
+          <div class="stat"><strong>17</strong><span>Reference Manifests (Not Loaded)</span></div>
+          <div class="stat"><strong>1</strong><span>Hash-Chained Ledger per Engagement</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="overview">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Why MEDJED</p>
+            <h2>Evidence-First Security Automation</h2>
+            <p class="section-lede">
+              The toolkit separates what the agent wants to do from how a tool is
+              invoked, and keeps a reviewable trail of both.
+            </p>
+          </div>
+          <div class="card-grid">
+            <article class="card">
+              <span class="card-tag">01</span>
+              <h3>Typed Actions, Not Shell Strings</h3>
+              <p>Closed action kinds and manifest-declared parameters. Unknown fields are refused; payload bytes travel on stdin, never through an <code>extra_args</code> escape hatch.</p>
+            </article>
+            <article class="card">
+              <span class="card-tag">02</span>
+              <h3>Hash-Chained Ledger</h3>
+              <p>Every executed action appends decision and result records. <code>ledger verify</code> recomputes the chain and its external head anchor.</p>
+            </article>
+            <article class="card">
+              <span class="card-tag">03</span>
+              <h3>Content-Addressed Evidence</h3>
+              <p>Outputs and request payloads are stored under their SHA-256 digest, making records independently checkable against retained bytes.</p>
+            </article>
+            <article class="card">
+              <span class="card-tag">04</span>
+              <h3>Tamper-Evident Seals</h3>
+              <p><code>seal</code> binds ledger bytes, record count, tail hash, engagement metadata, and an optional proxy index into a verifiable manifest.</p>
+            </article>
+            <article class="card">
+              <span class="card-tag">05</span>
+              <h3>Constrained Local Runner</h3>
+              <p><code>bwrap</code> gives a read-only root bind, private <code>/tmp</code>, unshared PID/IPC/UTS namespaces, and one writable scratch directory.</p>
+            </article>
+            <article class="card">
+              <span class="card-tag">06</span>
+              <h3>Deterministic Engines</h3>
+              <p>Python engines cover recon and local intel. No engine calls an LLM or accepts free-form commands.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="architecture">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Architecture</p>
+            <h2>One Kernel. Typed Boundaries. Reviewable Output.</h2>
+            <p class="section-lede">
+              The Go kernel is the only gate, ledger, seal, and sandbox path.
+              Python engines call <code>medjed exec</code>; instruments do the
+              target-facing work; the calling session owns the operator loop.
+            </p>
+          </div>
+
+          <div class="flow" role="img" aria-label="Action flow from host agent through kernel to sandbox, ledger, evidence, seal, and instruments">
+            <div class="flow-node"><span>Host Agent</span><small>CLI JSON / MCP</small></div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node accent"><span>MEDJED Kernel</span><small>action → argv → runner</small></div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node"><span>Instrument Child</span><small>bounded by manifest</small></div>
+          </div>
+          <div class="flow flow-secondary">
+            <div class="flow-node"><span>Decision + Result</span><small>ledger chain</small></div>
+            <div class="flow-arrow" aria-hidden="true">+</div>
+            <div class="flow-node"><span>Output Bytes</span><small>evidence by digest</small></div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node accent"><span>Seal</span><small>ledger · count · tail</small></div>
+          </div>
+
+          <div class="module-grid">
+            <article class="module"><h3>kernel/internal/action</h3><p>Typed action document, closed kind vocabulary, JSON shape.</p></article>
+            <article class="module"><h3>kernel/internal/instrument</h3><p>Manifest loading, parameter typing, and deterministic argv rendering.</p></article>
+            <article class="module"><h3>kernel/internal/runner</h3><p>Bubblewrap sandbox and explicit direct-run fallback.</p></article>
+            <article class="module"><h3>kernel/internal/ledger</h3><p>Append-only hash chain, head anchor, and verification.</p></article>
+            <article class="module"><h3>kernel/internal/evidence</h3><p>Content-addressed blob store keyed by SHA-256.</p></article>
+            <article class="module"><h3>kernel/internal/seal</h3><p>Tamper-evident binding of ledger, metadata, and proxy index.</p></article>
+            <article class="module"><h3>kernel/internal/proxy</h3><p>HTTP/CONNECT recording proxy with WAL and index.</p></article>
+            <article class="module"><h3>kernel/internal/mcp</h3><p>Stdio MCP server exposing six reviewed tools.</p></article>
+          </div>
+          <div class="callout causeway">
+            <h3>CAUSEWAY Egress Gateway</h3>
+            <p>CAUSEWAY is the repository author's independent supervised local egress gateway, developed as a standalone Rust project and merged into MEDJED under <code>egress/</code>. It is one Rust binary, one TOML configuration, and one service unit; it exposes stable loopback HTTP-CONNECT/SOCKS5 endpoints per traffic class, supervises the data plane, and switches upstreams with health-scored, zero-downtime failover. It is userspace-only and never touches TUN devices, system DNS, or system routes. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/egress/CAUSEWAY.md">CAUSEWAY definition and provenance</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="workflow">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Operating Loop</p>
+            <h2>From Scope to Sealed Evidence</h2>
+            <p class="section-lede">
+              Methodology sits outside the kernel as an explicit operator discipline.
+              The loop is designed to produce evidence that survives counter-review.
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-num">1</span>
+              <div><h3>Scope &amp; Isolate</h3><p>Define authorization, target classes, forbidden actions, stop conditions, approved egress, and cleanup criteria before testing.</p></div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div><h3>Map &amp; Model</h3><p>Build structured asset mapping, classify ownership and confidence, and map candidates to traditional and current baselines.</p></div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div><h3>Execute &amp; Record</h3><p>Run the smallest typed action that can prove or disprove a hypothesis. The kernel records the decision, rendered argv, result, and evidence digests.</p></div>
+            </li>
+            <li>
+              <span class="step-num">4</span>
+              <div><h3>Seal &amp; Verify</h3><p>Verify the chain, seal the engagement, retain counter-evidence and cleanup records, and keep secrets in a separate layer from low-classification reports.</p></div>
+            </li>
+          </ol>
+          <div class="callout">
+            <h3>Default Posture: Low Observability</h3>
+            <p>Evidence first, passive/read-only first, low concurrency, sparse targeted probes, and minimal single-proof validation. No DDoS, no credential guessing or spraying, no trojan or persistent webshell. Stop once the evidence is sufficient and clean every temporary change.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="skills">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Skills</p>
+            <h2>Sanitized Public-Source Investigation Skills</h2>
+            <p class="section-lede">
+              The public skill catalog under <code>.agents/skills/</code> provides
+              instructions and supporting tools for public-source due diligence
+              and OSINT work. No real campaign records, target observations,
+              personal data, or secrets are included.
+            </p>
+          </div>
+          <div class="tool-grid">
+            <article class="panel">
+              <h3>Due Diligence Workflow</h3>
+              <p><code>due-diligence</code> runs scope, source log, evidence labels, ownership/dispute/financing/academic/network tracks, report contract and verification checks. <code>social-profile</code> handles bounded public-name sweeps and handle observations; <code>relation-map</code> builds reproducible entity and relationship graphs.</p>
+              <p class="fine">Name matches, handle matches and co-mentions are leads, not proof of identity or relationship.</p>
+            </article>
+            <article class="panel">
+              <h3>Investigation Support</h3>
+              <ul>
+                <li><code>chain-analysis</code> — public on-chain reading and OFAC SDN address cross-check</li>
+                <li><code>geo-estimate</code> — manual and optional offline image-geolocation lead; never evidence</li>
+                <li><code>exposure-selfcheck</code> — read-only check of the operator's own host and workspace</li>
+                <li><code>login-protocol-recon</code> — pre-credential login protocol facts; no credential guessing</li>
+              </ul>
+            </article>
+          </div>
+          <p class="section-note">
+            See <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/SKILLS.md">docs/SKILLS.md</a>
+            for the catalog, tools and boundaries. Network collection requires an explicitly configured egress lane.
+          </p>
+        </div>
+      </section>
+
+      <section class="section alt" id="toolkit">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Inside the Toolkit</p>
+            <h2>Kernel, Engines, Typed Instruments</h2>
+            <p class="section-lede">
+              Commodity security tools become typed manifest entries; the engines
+              provide breadth and repeatable workflows on top of the same kernel.
+            </p>
+          </div>
+          <div class="tool-grid">
+            <article class="panel">
+              <h3>Go Kernel</h3>
+              <p>Standard-library-only kernel owning action decoding, argv rendering, sandboxed execution, ledger/evidence/seal, recording proxy, egress control, MCP, claims, doctor, and CLI.</p>
+              <ul>
+                <li><code>medjed check</code> / <code>exec</code> / <code>instruments</code></li>
+                <li><code>ledger verify</code> · <code>seal</code> · <code>seal verify</code></li>
+                <li><code>proxy</code> · <code>egress</code> · <code>mcp</code> · <code>claim</code></li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Python Engines</h3>
+              <ul>
+                <li><strong>recon</strong> — 48 rules, 30 parsers, six-beat loop</li>
+                <li><strong>intel</strong> — local CVE/PoC/FOFA/technique/law indexes with offline/live split</li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Typed Instruments</h3>
+              <p>28 active JSON manifests plus three compiled-in entries: <code>nmap</code>, <code>httpx</code>, <code>nuclei</code>, plus 17 non-loaded reference manifests. Each manifest declares its binary, allowed kinds, reversibility, lane preference, and closed parameter set.</p>
+              <p class="fine">External binaries are operator-supplied and keep their own licenses and terms.</p>
+            </article>
+            <article class="panel">
+              <h3>Evidence &amp; CAUSEWAY Egress</h3>
+              <p>Content-addressed evidence, ledger verification, tamper-evident seals, and the recording HTTP/CONNECT proxy with WAL and index. CAUSEWAY — the author's independent supervised local egress gateway, merged under <code>egress/</code> — provides stable loopback HTTP-CONNECT/SOCKS5 endpoints per traffic class, a supervised data plane, health-scored zero-downtime failover, userspace-only routing, and a local Unix-socket control CLI; it keeps its own MIT license and notice.</p>
+              <p class="fine">The sandbox is not a confidentiality or egress boundary on its own; enforce isolation independently.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="quickstart">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Quick Start</p>
+            <h2>Inspect, Verify, Build</h2>
+            <p class="section-lede">
+              Requirements: Go 1.26+, Python 3.11+; Node.js is optional for the
+              OSV scripts. Install external instrument binaries from their upstream
+              projects. See the platform notes for host-specific components.
+            </p>
+          </div>
+          <div class="code-grid">
+            <div class="code-card">
+              <div class="code-head"><span>Clone &amp; Verify Public Tree</span></div>
+              <pre><code>git clone https://github.com/pee-ka-boo/MEDJED.git
+cd MEDJED
+
+make hygiene
+make osv-test
+make osv</code></pre>
+            </div>
+            <div class="code-card">
+              <div class="code-head"><span>Run Test Suites</span></div>
+              <pre><code>make check       # Go tests, vet, gofmt, Python suites
+make landing     # build + local landing check
+
+# Optional install
+make install PREFIX="$HOME/.local"
+medjed doctor</code></pre>
+            </div>
+          </div>
+          <p class="section-note">
+            The installer refuses to replace a linked launcher. Use a separate
+            installation prefix when needed. See the
+            <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/Makefile">Makefile</a>
+            and <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/PUBLIC-REPO.md">public repository checks</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section alt" id="docs">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Documentation</p>
+            <h2>Read the System</h2>
+            <p class="section-lede">Everything needed to review, operate, and contribute lives in the public tree.</p>
+          </div>
+          <div class="docs-grid">
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/ARCHITECTURE.md"><h3>Architecture</h3><p>Kernel modules, action model, ledger, evidence, seal, engines, and host integration.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/IMPLEMENTATION.md"><h3>Implementation Status</h3><p>Component coverage and known limits of the current revision.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/INSTRUMENTS.md"><h3>Instruments</h3><p>28 active manifests + 3 built-ins, 17 reference manifests, reversibility, lane preference, and parameter rules.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/METHODOLOGY.md"><h3>Methodology</h3><p>Operating loop, traditional and current baselines, hard gates, and deliverables.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/TRUST-BOUNDARY.md"><h3>Trust Boundary</h3><p>Runtime surface, evidence semantics, host separation, and acceptance evidence.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/SECURITY.md"><h3>Security Policy</h3><p>How to report a suspected defect privately.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/notes/audit-patterns.md"><h3>Audit-Pattern Notes</h3><p>Generalized, sanitized patterns from field practice.</p></a>
+            <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/TOOLKIT-AUDIT.md"><h3>Toolkit Audit</h3><p>Manifest redundancy, installer coverage, and capability gaps.</p></a>
+          </div>
+          <p class="section-note">
+            Full index in <a href="https://github.com/pee-ka-boo/MEDJED#readme">README.md</a> ·
+            <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/CONTRIBUTING.md">Contributing</a> ·
+            <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/CHANGELOG.md">Changelog</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="warning">
+        <div class="wrap">
+          <div class="warning">
+            <h2>Authorized Use Only</h2>
+            <p>
+              Use MEDJED only against systems you own or have explicit written
+              authorization to test. This revision does not enforce an engagement
+              allowlist or approval workflow. The sandbox shares host networking
+              and exposes the host filesystem read-only; isolate the worker and
+              restrict egress independently. See the
+              <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/TRUST-BOUNDARY.md">trust boundary</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          <strong>MEDJED</strong>
+          <p>In. Done. Gone. Source distribution · AGPL-3.0-or-later.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="https://github.com/pee-ka-boo/MEDJED">Repository</a>
+          <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/LICENSE">License</a>
+          <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/NOTICE">Notice</a>
+          <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/SECURITY.md">Security</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

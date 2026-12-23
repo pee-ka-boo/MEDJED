@@ -1,0 +1,56 @@
+medjed
+Copyright (c) 2026 the medjed contributors.
+
+Required Notice: Copyright (c) 2026 the medjed contributors.
+https://github.com/pee-ka-boo/MEDJED
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later).
+You may obtain a copy of the License in the LICENSE file or at
+https://www.gnu.org/licenses/agpl-3.0.txt
+
+Additional terms under section 7 of the AGPLv3: the Required Notice above is
+asserted as a 7(b) term. Any copy or modified version you convey must preserve
+that copyright notice and its repository URL in the Appropriate Legal Notices
+of the conveyed work. No other additional terms are asserted under section 7.
+
+This NOTICE covers original medjed files in this repository. It does not
+relicense third-party work or the merged CAUSEWAY source.
+
+CAUSEWAY egress gateway
+-----------------------
+
+CAUSEWAY is the MEDJED author's independent supervised local egress gateway,
+developed as a standalone Rust project and merged into MEDJED under `egress/`
+at revision fde6203dabb74437a9cb2ef5f1141e515b53f90c. It is not a third-party
+dependency. Its original MIT LICENSE and NOTICE are kept under egress/ and
+apply to the CAUSEWAY source. The repository as a whole is distributed under
+AGPL-3.0-or-later.
+
+Vendored corpus pages
+---------------------
+
+The technique pages under corpus/payloads/ are from PayloadsAllTheThings,
+licensed MIT (Copyright (c) 2019 Swissky). The upstream LICENSE is kept at
+corpus/payloads/LICENSE. The other corpus indexes are derived facts and
+pointers; they do not reproduce the source documents.
+
+Instruments
+-----------
+
+The manifests under instruments/ describe external tools; the tools themselves
+are not vendored here. Each instrument keeps its own license, copyright, and
+terms. Nothing in this repository relicenses an instrument or any other
+third-party work.
+
+Integration references
+----------------------
+
+This repository is developed as the action kernel and pentest console for the
+DeepSeek Harness terminal ecosystem. Upstream/integration references:
+
+- DeepSeek Harness: https://github.com/deepseek-ai/deepseek-harness
+- dsh-TUI: https://github.com/ccch1mneyyy/dsh-TUI
+- dsh-infinite-gen-n: https://github.com/Minglink/dsh-infinite-gen-n
+
+These references do not relicense any third-party work; each project keeps its
+own license and copyright.
