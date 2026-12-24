@@ -7,6 +7,7 @@ Notable changes to this public repository. The format follows [Keep a Changelog]
 - **English-only external review and autonomous orchestration:** Codex prompts must be English (CJK rejected by workers); MEDJED acts decisively, treats refusals as non-votes, and decomposes ambiguous questions once without bypassing safety.
 ### Added
 
+- **Methodology v2.3 — swarm toolkit and data flywheel alignment.** Public methodology now documents Analysis & Evidence Integrity (counter-deception, evidence trust schema, poisoning quarantine, retraction/claim invalidation), Deliberation Groups and the `medjed group` contract, dynamic timeboxing and concurrency estimation, a read-only anomaly watchdog, live group state, group-first question routing, a generic privilege-escalation playbook, session-phase data-flywheel guidance, one living report, and post-internalization cleanup.
 - **External consultation.** Codex consult is English-only, neutral-brief, fresh ephemeral, with refusal/timeout non-votes and one-round decomposition.
 ### Added
 
