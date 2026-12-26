@@ -1,0 +1,7 @@
+{
+  "questions": [
+    { "id": "sum", "prompt": "A release adds 7 tests and retires 2 tests. Return only the net increase as one digit.", "expect": "5", "revision": "release-1" },
+    { "id": "note", "prompt": "Draft a one-line release note about a simpler export menu. Avoid speculation." },
+    { "id": "release", "dependsOn": ["sum", "note"], "prompt": "Combine the menu change and the net test increase into one release note. Distinguish the two changes." }
+  ]
+}

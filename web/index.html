@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MEDJED — A terminal harness for Swarm</title>
+  <meta name="description" content="When does parallel work pay off? Try MEDJED Swarm in the terminal and explore two offline studies of scheduling, duplicated work and verification.">
+  <link rel="canonical" href="https://pee-ka-boo.github.io/MEDJED/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pee-ka-boo.github.io/MEDJED/">
+  <meta property="og:title" content="MEDJED Swarm — When does parallel work pay off?">
+  <meta property="og:description" content="Four documents. Five execution plans. Explore the timings, check the evidence and run the experiment locally.">
+  <meta property="og:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="study.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#main">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="favicon-dark.svg">
+          <img class="brand-mark" src="favicon.svg" width="30" height="30" alt="">
+        </picture>
+        <span class="brand-word">MEDJED</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#study">Swarm study</a>
+        <a href="#design">Design</a>
+        <a href="#terminal">Terminal</a>
+        <a href="#research">Research</a>
+        <a class="nav-cta" href="https://github.com/pee-ka-boo/MEDJED">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Open-source terminal harness</p>
+          <h1 id="title">MEDJED</h1>
+          <p class="tagline">Swarm begins with a decision.</p>
+          <p class="lede">Should one agent read four documents, or should four agents read one each? In our offline study, parallel work nearly halved the wait. Take away the wait and the single batch won.</p>
+          <p class="lede">MEDJED lets you choose the split, cap concurrent work and check the answers before one owner signs off.</p>
+          <div class="actions">
+            <a class="button primary" href="#study">Explore the experiment ↓</a>
+            <a class="button secondary" href="#terminal">Run the demo</a>
+          </div>
+          <ul class="chips" aria-label="Features">
+            <li>Custom terminal UI</li>
+            <li>Optional Codex consultation</li>
+            <li>AGPL-3.0-or-later</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-frame">
+            <div class="mark">
+              <svg viewBox="0 0 300 245" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="150" cy="120" r="110" stroke-dasharray="1 5"/>
+                <path d="M30 50h15q15 0 15 15v34q0 16 18 16h20M30 185h15q15 0 15-15v-34q0-16 18-16h20M205 115h18q18 0 18-16V65q0-15 15-15h14M205 120h18q18 0 18 16v34q0 15 15 15h14"/>
+                <g fill="var(--panel)">
+                  <circle cx="22" cy="50" r="15"/><circle cx="22" cy="185" r="15"/>
+                  <circle cx="278" cy="50" r="15"/><circle cx="278" cy="185" r="15"/>
+                </g>
+                <g stroke="none" font-size="13" fill="var(--ink)" text-anchor="middle" font-family="monospace">
+                  <text x="22" y="55">A</text><text x="22" y="190">B</text>
+                  <text x="278" y="55">C</text><text x="278" y="190">D</text>
+                </g>
+              </svg>
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
+                <img src="medjed-mark.svg" width="682" height="1024" alt="">
+              </picture>
+            </div>
+            <pre class="art-example"><span class="dim">›</span> /demo 80
+<span class="dim">✓</span> A = blue      <span class="dim">✓</span> B = red
+<span class="dim">✓</span> C = green     <span class="dim">✓</span> D = yellow
+<span class="dim">4 facts verified locally</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="wrap stats-grid">
+        <div class="stat"><strong>420</strong><span>original offline batches</span></div>
+        <div class="stat"><strong>48.4–50.9%</strong><span>less time with 80 ms waits</span></div>
+        <div class="stat"><strong>7.3–10.8%</strong><span>more time with no waits</span></div>
+        <div class="stat"><strong>0</strong><span>new facts from duplicate reads</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="study" aria-labelledby="study-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">01 &nbsp; / &nbsp; Swarm study</p>
+          <h2 id="study-title">When does parallel work pay off?</h2>
+          <p class="section-lede">A simulated worker reads a color from each of four documents. Every plan must return the same four facts. Switch off the 80 ms wait per document to see what the extra processes cost.</p>
+        </div>
+        <div class="experiment">
+          <form id="controls" hidden>
+            <fieldset>
+              <legend>Implementation</legend>
+              <label><input type="radio" name="study" value="original" checked><span>Original</span></label>
+              <label><input type="radio" name="study" value="public"><span>Public replication</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Run</legend>
+              <label><input type="radio" name="run" value="1" checked><span>01</span></label>
+              <label><input type="radio" name="run" value="2"><span>02</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Wait per document</legend>
+              <label><input type="radio" name="delay" value="0"><span>0 ms</span></label>
+              <label><input type="radio" name="delay" value="80" checked><span>80 ms</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Batch time</legend>
+              <label><input type="radio" name="metric" value="median_ms" checked><span>Median</span></label>
+              <label><input type="radio" name="metric" value="p95_ms"><span>P95</span></label>
+            </fieldset>
+          </form>
+          <div class="plot">
+            <div class="chart">
+              <table>
+                <caption id="caption">Original study · Run 1 · 80 ms wait · Median</caption>
+                <thead><tr><th scope="col">Execution plan</th><th scope="col">Elapsed time</th><th scope="col">ms</th></tr></thead>
+                <tbody id="bars">
+                  <tr><th scope="row">One bundle</th><td><meter aria-hidden="true" value="496.86" min="0" max="800"></meter></td><td>496.86</td></tr>
+                  <tr><th scope="row">Four in series</th><td><meter aria-hidden="true" value="605.17" min="0" max="800"></meter></td><td>605.17</td></tr>
+                  <tr><th scope="row">Two at a time</th><td><meter aria-hidden="true" value="400.59" min="0" max="800"></meter></td><td>400.59</td></tr>
+                  <tr><th scope="row">Four at once</th><td><meter aria-hidden="true" value="256.47" min="0" max="800"></meter></td><td>256.47</td></tr>
+                  <tr><th scope="row">Eight, four at once</th><td><meter aria-hidden="true" value="381.34" min="0" max="800"></meter></td><td>381.34</td></tr>
+                </tbody>
+              </table>
+              <p>Lower is faster. Each row represents 21 measured batches. The last row reads each document twice.</p>
+            </div>
+            <div class="reading" role="status" aria-atomic="true">
+              <div>Four at once vs. one bundle</div>
+              <strong id="change">48.4% less time</strong>
+              <p id="outcome">All four waits overlap. Four workers beat one bundle in 21 of 21 paired rounds.</p>
+              <p id="duplicate">Repeating all four reads added 48.7% to the median with zero new facts.</p>
+            </div>
+          </div>
+          <div class="raw">
+            <span id="source">Original harness · Python fixture</span>
+            <a id="data" href="data/samples.json">Raw samples ↗</a>
+          </div>
+        </div>
+        <p id="load-error" hidden>Interactive chart unavailable. The table shows the first original run. All four datasets are linked below.</p>
+        <noscript><p>The table shows the first original run. Enable JavaScript to compare the four datasets here.</p></noscript>
+        <div class="pair">
+          <div>
+            <h3>Did the result hold up?</h3>
+            <p>With independent waits, four workers beat a bundle in all 42 paired rounds of the original study. Without waits, they won only 9. Starting more processes has a cost, even when every answer is correct.</p>
+            <p>We ran another 420 batches with the public CLI and a Node.js worker. The direction held. Four-way concurrency cut median time by 46.8–47.3% with waits and added 5.9–9.2% without them.</p>
+          </div>
+          <div>
+            <h3>What did we measure?</h3>
+            <p>Each run shuffled five plans at both delays. We discarded one warm-up per condition and kept 21 rounds. Timings include CLI startup, worker processes and the answer check. Both runs within each study used the same shuffle seed.</p>
+            <p>These are synthetic scheduling measurements. They cannot predict provider costs, model accuracy or the best concurrency for your project.</p>
+          </div>
+        </div>
+        <details>
+          <summary>Inspect the four datasets and negative controls</summary>
+          <p>Original study &nbsp; <a href="data/samples.json">Run 1 JSON</a> · <a href="data/repeat.json">Run 2 JSON</a><br>
+          Public replication &nbsp; <a href="data/public1.json">Run 1 JSON</a> · <a href="data/public2.json">Run 2 JSON</a></p>
+          <p>Outside the timed batches, we gave one worker the wrong color and forced another reply past the length limit. The original CLI reported success in both cases. The public CLI flagged truncation, but still returned the wrong color as a complete response. Comparing the answers with known facts caught both failures in every run.</p>
+          <p>Median and P95 use the 11th and 20th sorted observations in each set of 21. Percentages compare elapsed times within the selected run. The two implementations use different worker runtimes and shuffles, so compare plans within each study.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section alt" id="design" aria-labelledby="design-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">02 &nbsp; / &nbsp; Swarm design</p>
+          <h2 id="design-title">One owner for the final answer.</h2>
+          <p class="section-lede">Imagine preparing a release note. One worker checks the test count while another drafts the menu change. The editor needs both. A plan makes that dependency explicit.</p>
+        </div>
+        <div class="flow" aria-label="Example release note plan">
+          <div class="flow-node"><span>Define the check</span><small>7 tests added, 2 retired</small></div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-branches">
+            <div class="flow-node accent"><span>Check the net increase</span><small>Expect exactly 5</small></div>
+            <div class="flow-node accent"><span>Draft the menu change</span><small>Keep it to one line</small></div>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-node"><span>Combine the results</span><small>Requires both inputs</small></div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="flow-node"><span>Review the note</span><small>One editor signs off</small></div>
+        </div>
+        <div class="card-grid">
+          <article class="card"><h3>Keep shared context together</h3><p>Give one brief to one agent when each step depends on the last. Mark independent questions explicitly. Set a concurrency limit, a call budget and a deadline for the batch.</p></article>
+          <article class="card"><h3>Count new evidence</h3><p>MEDJED reuses identical requests within a batch. Change the revision to signal fresh evidence. The repeat experiment deliberately bypasses reuse to measure the cost of asking twice.</p></article>
+          <article class="card"><h3>Check before combining</h3><p>A failed prerequisite blocks its dependents. A complete reply without an acceptance check stays unverified. Use an exact check for the number and editorial judgment for the prose.</p></article>
+        </div>
+        <p class="section-note"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/examples/review.json">Read the release note plan →</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="terminal" aria-labelledby="terminal-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">03 &nbsp; / &nbsp; In the terminal</p>
+          <h2 id="terminal-title">Try the four-document task.</h2>
+          <p class="section-lede">Use Node.js 22.18 or later on Linux. The demo and benchmark work offline after cloning, with no provider sign-in or package installation.</p>
+        </div>
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head">Open the custom TUI</div>
+            <pre><code>git clone https://github.com/pee-ka-boo/MEDJED.git
+cd MEDJED
+node src/cli.mjs</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head">Compare the published data and start a short run</div>
+            <pre><code>node bench/summary.mjs web/data/*.json
+node bench/run.mjs --quick
+node bench/run.mjs &gt; run.json</code></pre>
+          </div>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>Watch the work</h3>
+            <p>Type <code>/demo 0</code> and <code>/demo 80</code> to see the local planner choose a bundle or parallel reads. The in-process demo illustrates the decision. The benchmark starts fresh CLI processes for each batch.</p>
+            <p>Press <kbd>Tab</kbd> to enter the sidebar. Inspect the task list, agent status, groups and usage. Press <kbd>Esc</kbd> to return to your draft.</p>
+          </div>
+          <div>
+            <h3>Ask for a second opinion</h3>
+            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. With Codex CLI configured, <code>/consult</code> sends a single read-only question. Use <code>/provider codex</code> to switch the session.</p>
+            <p>Provider calls send your text outside the terminal and may incur charges. Read the <a href="https://github.com/pee-ka-boo/MEDJED#readme">setup guide</a> before using live models.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="research" aria-labelledby="research-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">04 &nbsp; / &nbsp; Research notes</p>
+          <h2 id="research-title">What should another agent earn?</h2>
+          <p class="section-lede">A shorter wait, an independent fact or a caught mistake. Ten papers and four code reviews helped shape the study. These figures come from the cited experiments.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card"><a class="card-tag" href="https://arxiv.org/abs/2602.02276v2">Kimi K2.5 ↗</a><h3>Coordination takes work</h3><p>WideSearch Item-F1 rose from 72.7 to 79.0 with a trained orchestrator. The training objective accounted for the longest branch at each stage.</p></article>
+          <article class="card"><a class="card-tag" href="https://arxiv.org/abs/2603.21489v2">CAID ↗</a><h3>Quality has a price</h3><p>Four engineers and a manager gained six points over a solo agent on Commit0-Lite at 2.29× the elapsed time and 4.26× the reported cost. Eight engineers performed worse.</p></article>
+          <article class="card"><a class="card-tag" href="https://arxiv.org/abs/2608.05791v1">TIPEX ↗</a><h3>The split changes the answer</h3><p>On GAIA level 2 with five replicas, balanced splitting scored 37% accuracy using 99k tokens. Aggressive splitting scored 25% using 124k.</p></article>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>When should we ask for review?</h3>
+            <p>On HumanEval, a <a href="https://arxiv.org/abs/2505.18286v1">conditional handoff</a> scored 94.5 with about a third of the normalized tokens of the full multi-agent setup. In <a href="https://arxiv.org/abs/2508.17536v2">one voting experiment</a>, five initial answers outscored two rounds of debate. Both comparisons depend on the task and the model.</p>
+          </div>
+          <div>
+            <h3>What can a harness enforce?</h3>
+            <p>We examined how mini-SWE-agent checks budgets, how the OpenAI Agents SDK example selects among candidates, how LangGraph orders writes and how CAID tests merged changes. The <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md#source-checks-on-github">source notes</a> link each observation to a specific commit.</p>
+          </div>
+        </div>
+        <p class="section-note">For real tasks, compare success at the same acceptance threshold. Track median and P95 time to a verified result, cost per success including retries, new facts, duplicate work and how often review spoils a correct answer.</p>
+        <div class="docs-grid">
+          <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md"><h3>Full study ↗</h3><p>Versioned papers, OpenAlex records and source checks.</p></a>
+          <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/bench/run.mjs"><h3>Reproduction ↗</h3><p>Worker fixture, shuffle and acceptance tests.</p></a>
+          <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/src/swarm.mjs"><h3>Scheduler ↗</h3><p>Dependencies, reuse and budget enforcement.</p></a>
+          <a class="doc-card" href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md"><h3>References ↗</h3><p>Upstream projects and attribution.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>MEDJED</strong>
+        <p>Copyright (c) 2026 the medjed contributors.</p>
+        <p><a href="https://github.com/pee-ka-boo/MEDJED">https://github.com/pee-ka-boo/MEDJED</a></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#study">Swarm study</a>
+        <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/NOTICE">Notice</a>
+        <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/LICENSE">AGPL-3.0-or-later</a>
+        <a href="#main">Back to top ↑</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

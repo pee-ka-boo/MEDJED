@@ -1,0 +1,19 @@
+medjed
+Copyright (c) 2026 the medjed contributors.
+
+Required Notice: Copyright (c) 2026 the medjed contributors.
+https://github.com/pee-ka-boo/MEDJED
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later).
+You may obtain a copy of the License in the LICENSE file or at
+https://www.gnu.org/licenses/agpl-3.0.txt
+
+Additional terms under section 7 of the AGPLv3: the Required Notice above is
+asserted as a 7(b) term. Any copy or modified version you convey must preserve
+that copyright notice and its repository URL in the Appropriate Legal Notices
+of the conveyed work. No other additional terms are asserted under section 7.
+
+The terminal layout includes adaptations of dsh-TUI
+by chimney (ccch1mneyyy), distributed under the MIT license. The full
+copyright and permission notice is in licenses/dsh-TUI.txt. See
+docs/REFERENCES.md for provenance and further reading.
