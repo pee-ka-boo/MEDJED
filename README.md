@@ -80,7 +80,9 @@ Read the [study](docs/RESEARCH.md) for the exact timings, negative controls, ten
 
 ## Accounting and release checks
 
-The CLI counts each unique dispatch once including failures with reported usage. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). The time windows are Beijing weekdays 09:00–12:00 and 14:00–18:00 excluding [2026 public holidays](https://www.gov.cn/zhengce/content/202511/content_7047090.htm). Other years use weekdays and weekends only. Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data and Codex charges stay unpriced. The offline demo makes zero provider calls.
+The CLI counts each unique dispatch once including failures with reported usage. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). Peak windows are 09:00–12:00 and 14:00–18:00 on Beijing weekdays, excluding the State Council holiday periods for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm). Weekends stay off-peak even on make-up workdays. Other years use the weekday schedule only.
+
+Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data and Codex charges stay unpriced. The offline demo makes zero provider calls.
 
 The npm lockfile contains only this package. [CI](.github/workflows/pages.yml) tests the terminal and experiment, verifies the OSV-Scanner binary digest, and scans the repository including pinned GitHub Actions before deploying the static site. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
 

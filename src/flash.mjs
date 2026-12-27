@@ -1,15 +1,20 @@
-// Published CNY token rates and the 2026 Chinese holiday calendar.
-// https://api-docs.deepseek.com/zh-cn/quick_start/pricing
+// Inclusive MMDD ranges from the annual State Council notices.
 // https://www.gov.cn/zhengce/content/202511/content_7047090.htm
-const holidays = [[101,103],[215,223],[404,406],[501,505],[619,621],[925,927],[1001,1007]]
+// https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm
+const holidays = {
+  2026: [[101, 103], [215, 223], [404, 406], [501, 505], [619, 621], [925, 927], [1001, 1007]],
+  2027: [[101, 103], [205, 213], [403, 405], [501, 505], [609, 609], [915, 915], [1001, 1007]],
+}
 
+// Beijing time. Weekends stay off-peak even on make-up workdays.
+// https://api-docs.deepseek.com/zh-cn/quick_start/pricing
 export function windowAt(time) {
   if (!Number.isFinite(time)) return null
   const date = new Date(time + 8 * 3600000)
   const hour = date.getUTCHours()
   if (!Number.isFinite(hour)) return null
-  const day = date.getUTCMonth() * 100 + 100 + date.getUTCDate()
-  const holiday = date.getUTCFullYear() === 2026 && holidays.some(([a,b]) => day >= a && day <= b)
+  const day = (date.getUTCMonth() + 1) * 100 + date.getUTCDate()
+  const holiday = holidays[date.getUTCFullYear()]?.some(([start, end]) => start <= day && day <= end)
   const weekday = date.getUTCDay() > 0 && date.getUTCDay() < 6
   return weekday && !holiday && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18)) ? 'peak' : 'idle'
 }

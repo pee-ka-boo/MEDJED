@@ -9,7 +9,7 @@
 ## Contracts and evidence
 
 - [Codex JSON events](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/exec/src/exec_events.rs#L9-L75) and [message phases and recoverable notices](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/exec/src/exec_events.rs#L149-L166) document the optional consultation protocol.
-- [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion) documents chat response fields. [CNY rates](https://api-docs.deepseek.com/zh-cn/quick_start/pricing) and the [2026 holiday calendar](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) inform local accounting.
+- [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion) documents chat response fields. Local accounting uses [CNY rates](https://api-docs.deepseek.com/zh-cn/quick_start/pricing) and the State Council holiday notices for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm).
 - [Research notes](RESEARCH.md) pair paper versions with OpenAlex records and pin the inspected sources for LangGraph, mini-SWE-agent, CAID and OpenAI Agents SDK.
 
 These links credit related work. The harness requires no npm dependencies. The providers and referenced projects are distributed independently.

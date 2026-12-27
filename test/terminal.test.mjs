@@ -23,6 +23,22 @@ test('Flash uses Beijing half-open peak intervals and excludes weekends and publ
   assert.equal(money(2), '¥0.00000002')
 })
 
+test('2027 Flash rates exclude all holiday weekdays and weekend make-up shifts', () => {
+  const daysOff = new Set([
+    '01-01', '02-05', '02-08', '02-09', '02-10', '02-11', '02-12', '04-05',
+    '05-03', '05-04', '05-05', '06-09', '09-15', '10-01', '10-04', '10-05', '10-06', '10-07',
+  ])
+  for (let day = 1; day <= 365; day++) {
+    const at = new Date(Date.UTC(2027, 0, day, 2)) // Beijing 10:00
+    const weekday = at.getUTCDay() >= 1 && at.getUTCDay() <= 5
+    const peak = weekday && !daysOff.has(at.toISOString().slice(5, 10))
+    assert.equal(windowAt(at.getTime()), peak ? 'peak' : 'idle', at.toISOString())
+  }
+  const rates = ['2026-12-31', '2027-01-01', '2027-01-04'].map(day =>
+    money(flashUsage(counts, Date.parse(day + 'T14:00:00+08:00')).units))
+  assert.deepEqual(rates, ['¥9.02', '¥4.51', '¥9.02'])
+})
+
 test('each call contributes once, including a failed check across different rate windows', async () => {
   const inputs = ['a','b','a'].map((prompt,i) => ({ id: 'q'+i, prompt, expect: i === 1 ? 'no' : 'yes' }))
   const batch = await run(inputs, async prompt => answer(prompt === 'a' ? '11:59' : '12:00'))
