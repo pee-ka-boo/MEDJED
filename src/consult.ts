@@ -57,12 +57,23 @@ export interface ClaudeResult {
   subtype?: string
   is_error?: boolean
   stop_reason?: string | null
-  terminal_reason?: string
+  terminal_reason?: string | null
   num_turns?: number
   result?: string
   usage?: ClaudeUsage
   permission_denials?: unknown[]
   subagent_stats?: { spawned?: number }
+}
+
+function denied(value: unknown): boolean {
+  return value !== undefined && value !== null && (!Array.isArray(value) || value.length > 0)
+}
+
+function spawned(value: unknown): boolean {
+  if (value === undefined || value === null) return false
+  if (typeof value !== 'object' || Array.isArray(value)) return true
+  const count = (value as { spawned?: unknown }).spawned
+  return count !== undefined && count !== null && count !== 0
 }
 
 export function parseClaude(output: string, code: number | null): ParsedAnswer {
@@ -76,8 +87,8 @@ export function parseClaude(output: string, code: number | null): ParsedAnswer {
   }
   const cut = row.stop_reason === 'max_tokens'
   const ok = code === 0 && row.type === 'result' && row.subtype === 'success' && row.is_error === false &&
-    (cut || row.stop_reason === 'end_turn') && (!row.terminal_reason || row.terminal_reason === 'completed') &&
-    row.num_turns === 1 && !row.permission_denials?.length && !row.subagent_stats?.spawned
+    (cut || row.stop_reason === 'end_turn') && (row.terminal_reason == null || row.terminal_reason === 'completed') &&
+    row.num_turns === 1 && !denied(row.permission_denials) && !spawned(row.subagent_stats)
   return finish('Claude', ok, row.result, usage, cut)
 }
 

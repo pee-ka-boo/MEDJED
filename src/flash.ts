@@ -30,6 +30,37 @@ export function windowAt(time: number): 'peak' | 'idle' | null {
 }
 
 const count = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
+const MAX_RESPONSE_BYTES = 2_000_000
+const LIMIT_ERROR = 'Flash response exceeds 2 MB'
+
+async function readJson(response: Response): Promise<unknown> {
+  const body = response.body
+  if (!body) throw Error('Flash returned an invalid response')
+  const declared = Number(response.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) {
+    await body.cancel().catch(() => {})
+    throw Error(LIMIT_ERROR)
+  }
+  const reader = body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      size += value.byteLength
+      if (size > MAX_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => {})
+        throw Error(LIMIT_ERROR)
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+}
 
 export function flashUsage(data: unknown, at: number): FlashUsage | undefined {
   const row = asRecord(data)
@@ -49,8 +80,7 @@ export function flashUsage(data: unknown, at: number): FlashUsage | undefined {
 export async function flash(prompt: string, signal: AbortSignal): Promise<ParsedAnswer> {
   const key = process.env.DEEPSEEK_API_KEY
   if (!key) throw Error('Flash needs DEEPSEEK_API_KEY. Use /demo for offline work.')
-  let response: Response | undefined
-  let result: unknown
+  let response: Response
   try {
     response = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST', signal, redirect: 'error',
@@ -58,13 +88,19 @@ export async function flash(prompt: string, signal: AbortSignal): Promise<Parsed
       body: JSON.stringify({ model: 'deepseek-flash', messages: [{ role: 'user', content: prompt }],
         stream: false, max_tokens: 4096 }),
     })
-    if (!response.ok) {
-      await response.body?.cancel()
-      throw Error()
-    }
-    result = await response.json()
   } catch {
-    throw Error(response?.status ? 'Flash response error (HTTP ' + response.status + ')' : 'Flash request failed')
+    throw Error('Flash request failed')
+  }
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {})
+    throw Error('Flash response error (HTTP ' + response.status + ')')
+  }
+  let result: unknown
+  try {
+    result = await readJson(response)
+  } catch (error) {
+    if (error instanceof Error && error.message === LIMIT_ERROR) throw error
+    throw Error('Flash returned an invalid response')
   }
   const row = asRecord(result)
   const usage = flashUsage(row.usage, Date.now())

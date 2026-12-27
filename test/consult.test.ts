@@ -26,8 +26,15 @@ test('Claude result checks error, turn count, stop reason and cache accounting',
   assert.deepEqual(result.usage,{input:10,output:4})
   assert.equal(result.text,'Blue')
   assert.equal(parseClaude(encode({...claude,stop_reason:'max_tokens'}),0).truncated,true)
+  for (const changes of [{permission_denials:[]}, {permission_denials:null}, {subagent_stats:{spawned:0}},
+    {subagent_stats:null}, {terminal_reason:'completed'}, {terminal_reason:null}]) {
+    assert.equal(parseClaude(encode({...claude,...changes}),0).text,'Blue')
+  }
   for (const changes of [{is_error:true}, {num_turns:2}, {stop_reason:null}, {stop_reason:'tool_use'},
-    {permission_denials:[{}]}, {subtype:'error_max_turns'}, {result:''}]) {
+    {permission_denials:[{}]}, {permission_denials:{}}, {permission_denials:'none'},
+    {subagent_stats:[]}, {subagent_stats:{spawned:1}}, {subagent_stats:{spawned:false}},
+    {subagent_stats:{spawned:'0'}}, {terminal_reason:'max_turns'}, {terminal_reason:''},
+    {terminal_reason:false}, {subtype:'error_max_turns'}, {result:''}]) {
     assert.throws(() => parseClaude(encode({...claude,...changes}),0), (err: unknown) =>
       err instanceof Error && 'usage' in err && (err.usage as { output?: number } | undefined)?.output === 4)
   }

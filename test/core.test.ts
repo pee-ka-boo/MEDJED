@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { demo, plan } from '../src/demo.ts'
-import { run, type RowEvent, type Worker } from '../src/swarm.ts'
+import { run, type RowEvent, type Worker, type WorkerReply } from '../src/swarm.ts'
 
 const task = (id: string, fields: Record<string, unknown> = {}) => ({ id, prompt: id, ...fields })
 
@@ -117,6 +117,48 @@ test('a blocked branch cannot consume calls or suppress independent results', as
   assert.equal(batch.usage.unknown, 4)
   assert.equal(batch.ok, false)
   assert.equal(batch.complete, false)
+})
+
+test('malformed or missing worker replies fail rows without rejecting the batch', async () => {
+  const replies: Record<string, unknown> = {
+    missing: null,
+    absent: undefined,
+    empty: {},
+    array: [],
+    text: { text: 7 },
+    truncated: { text: 'ok', truncated: 'no' },
+    good: { text: 'ok' },
+  }
+  const batch = await run(Object.keys(replies).map(id => task(id)),
+    async prompt => replies[prompt] as WorkerReply, { concurrency: 2 })
+  assert.equal(batch.ok, false)
+  assert.equal(batch.complete, false)
+  assert.equal(batch.usage.calls, 7)
+  assert.equal(batch.usage.unknown, 7)
+  assert.deepEqual(batch.results.map(row => row.status), [
+    'failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'completed',
+  ])
+  for (const row of batch.results.slice(0, -1)) {
+    assert.equal(row.ok, false)
+    assert.equal(row.complete, false)
+    assert.equal(row.verified, false)
+    assert.equal(row.error, 'Empty or malformed answer')
+  }
+  assert.equal(batch.results.at(-1)?.report, 'ok')
+})
+
+test('worker failures normalize error messages and retain reported usage', async () => {
+  const batch = await run([task('text'), task('object'), task('error')], async prompt => {
+    if (prompt === 'text') throw 'no detail'
+    if (prompt === 'object') throw { message: 42, usage: { input: 3, output: 2 } }
+    throw Object.assign(Error('provider failed'), { usage: { input: 4, output: 1 } })
+  }, { concurrency: 1 })
+  assert.deepEqual(batch.results.map(row => row.error), ['Worker failed', 'Worker failed', 'provider failed'])
+  assert.equal(batch.usage.unknown, 1)
+  assert.equal(batch.usage.unpriced, 2)
+  assert.equal(batch.usage.input, 7)
+  assert.equal(batch.usage.output, 3)
+  assert.equal(batch.ok, false)
 })
 
 test('a failed call is charged once, partial counts stay unknown and reuse consumes no budget', async () => {

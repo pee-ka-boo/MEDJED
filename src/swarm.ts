@@ -5,11 +5,27 @@ export type {
   BatchResult, BatchUsage, ParsedAnswer, Question, ResultRow, RowEvent, RunOptions, Task, Usage, Worker, WorkerReply,
 } from './types.ts'
 
-type Outcome = { answer: WorkerReply } | { error: string; cancelled?: boolean }
+type Outcome = { answer: unknown } | { error: string; cancelled?: boolean }
 
 // An explicit dependency graph keeps the cost of a plan visible before dispatch.
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message)
+}
+
+function errorMessage(value: unknown, fallback: string): string {
+  if (!value || typeof value !== 'object') return fallback
+  const text = (value as { message?: unknown }).message
+  return typeof text === 'string' && text.length ? text : fallback
+}
+
+function usageOf(value: unknown): Usage | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  try {
+    const usage = (value as { usage?: unknown }).usage
+    return usage && typeof usage === 'object' ? usage as Usage : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export function integer(value: unknown, max: number, name: string): number {
@@ -57,8 +73,9 @@ function validate(questions: readonly Question[]): Task[] {
   return [...tasks.values()]
 }
 
-function assess(id: string, answer: WorkerReply, expect: string | undefined): ResultRow {
-  const { text, truncated = false } = answer
+function assess(id: string, answer: unknown, expect: string | undefined): ResultRow {
+  check(answer && typeof answer === 'object' && !Array.isArray(answer), 'Empty or malformed answer')
+  const { text, truncated = false } = answer as WorkerReply
   check(typeof text === 'string' && text.trim() && typeof truncated === 'boolean', 'Empty or malformed answer')
   const verified = expect === undefined ? null : !truncated && text.trim() === expect.trim()
   const ok = !truncated && verified !== false
@@ -157,48 +174,52 @@ export async function run(questions: readonly Question[], worker: Worker, {
       usage.calls++
       usage.peak = Math.max(usage.peak, running.size + 1)
       let counts: Usage | undefined
-      let outcome: Outcome
-      // Even a worker that ignores AbortSignal cannot hold the batch past its
-      // deadline: the stop promise resolves independently of worker cooperation.
-      const invocation = Promise.resolve().then(() => worker(prompt, call.signal))
-      const result = invocation.then(
-        answer => ({ kind: 'answer' as const, answer }),
-        (error: unknown) => ({ kind: 'error' as const, error }),
-      )
-      const raced = await Promise.race([
-        result,
-        callStopped.then(() => ({ kind: 'stopped' as const })),
-        stopPromise.then(() => ({ kind: 'stopped' as const })),
-      ])
-      if (raced.kind === 'stopped') {
-        const reason = (call.signal.aborted ? call.signal.reason : batch.signal.reason) as Error | undefined
-        outcome = { error: reason?.message || 'Cancelled', cancelled: true }
-      } else if (raced.kind === 'answer') {
-        counts = raced.answer.usage
-        outcome = { answer: raced.answer }
-      } else {
-        const failure = raced.error as { usage?: Usage; message?: string } | undefined
-        counts = failure?.usage
-        outcome = { error: failure?.message || 'Worker failed' }
+      let outcome: Outcome = { error: 'Worker failed' }
+      try {
+        // Even a worker that ignores AbortSignal cannot hold the batch past its
+        // deadline: the stop promise resolves independently of worker cooperation.
+        const invocation = Promise.resolve().then(() => worker(prompt, call.signal))
+        const result = invocation.then(
+          answer => ({ kind: 'answer' as const, answer }),
+          (error: unknown) => ({ kind: 'error' as const, error }),
+        )
+        const raced = await Promise.race([
+          result,
+          callStopped.then(() => ({ kind: 'stopped' as const })),
+          stopPromise.then(() => ({ kind: 'stopped' as const })),
+        ])
+        if (raced.kind === 'stopped') {
+          const reason = call.signal.aborted ? call.signal.reason : batch.signal.reason
+          outcome = { error: errorMessage(reason, 'Cancelled'), cancelled: true }
+        } else if (raced.kind === 'answer') {
+          counts = usageOf(raced.answer)
+          outcome = { answer: raced.answer }
+        } else {
+          counts = usageOf(raced.error)
+          outcome = { error: errorMessage(raced.error, 'Worker failed') }
+        }
+      } catch (error) {
+        outcome = { error: errorMessage(error, 'Worker failed') }
+      } finally {
+        // Late fulfillment/rejection is already observed by `result`; it never
+        // reopens this outcome or mutates the finalized batch decision.
+        const input = counts?.input
+        const output = counts?.output
+        if (input !== undefined && output !== undefined &&
+            Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
+          usage.input += input
+          usage.output += output
+          const units = counts?.units
+          const rate = counts?.window
+          if (units !== undefined && Number.isSafeInteger(units) && units >= 0 && (rate === 'peak' || rate === 'idle')) {
+            usage.priced++
+            usage[rate === 'peak' ? 'peakUnits' : 'idleUnits'] += units
+          } else usage.unpriced++
+        } else usage.unknown++
+        batch.signal.removeEventListener('abort', onBatchAbort)
+        optionalControllers.delete(call)
+        inFlight.delete(task.id)
       }
-      // Late fulfillment/rejection is already observed by `result`; it never
-      // reopens this outcome or mutates the finalized batch decision.
-      const input = counts?.input
-      const output = counts?.output
-      if (input !== undefined && output !== undefined &&
-          Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
-        usage.input += input
-        usage.output += output
-        const units = counts?.units
-        const rate = counts?.window
-        if (units !== undefined && Number.isSafeInteger(units) && units >= 0 && (rate === 'peak' || rate === 'idle')) {
-          usage.priced++
-          usage[rate === 'peak' ? 'peakUnits' : 'idleUnits'] += units
-        } else usage.unpriced++
-      } else usage.unknown++
-      batch.signal.removeEventListener('abort', onBatchAbort)
-      optionalControllers.delete(call)
-      inFlight.delete(task.id)
       return outcome
     })()
     running.add(request)
@@ -228,7 +249,7 @@ export async function run(questions: readonly Question[], worker: Worker, {
         const { id, dependsOn, revision = '' } = task
         const inputs = dependsOn.map(dep => done.get(dep))
         if (batch.signal.aborted) {
-          reject(task, (batch.signal.reason as Error).message, 'cancelled')
+          reject(task, errorMessage(batch.signal.reason, 'Cancelled'), 'cancelled')
         } else if (optionalCut && task.optional) {
           reject(task, 'Optional work cancelled after required tasks settled', 'cancelled')
         } else if (inputs.some(row => row !== undefined && !row.ok)) {
@@ -253,12 +274,12 @@ export async function run(questions: readonly Question[], worker: Worker, {
             update(task, current.id === id ? { id, status: 'running' } : { id, status: 'reused', reusedFrom: current.id })
             current.request.then(outcome => {
               if (performance.now() - started >= timeout) deadline()
-              if (batch.signal.aborted) return reject(task, (batch.signal.reason as Error).message, 'cancelled')
+              if (batch.signal.aborted) return reject(task, errorMessage(batch.signal.reason, 'Cancelled'), 'cancelled')
               if ('error' in outcome) return reject(task, outcome.error, outcome.cancelled ? 'cancelled' : 'failed')
               try {
                 const row = assess(id, outcome.answer, task.expect)
                 finish(task, current.id === id ? row : { ...row, reusedFrom: current.id })
-              } catch (err) { reject(task, (err as Error).message) }
+              } catch (err) { reject(task, errorMessage(err, 'Failed')) }
             })
           }
         }
