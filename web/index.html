@@ -47,43 +47,18 @@
           <p class="eyebrow">Open-source terminal harness</p>
           <h1 id="title">MEDJED</h1>
           <p class="tagline">Swarm begins with a decision.</p>
-          <p class="lede">Should one agent read four documents, or should four agents read one each? In our offline study, parallel work nearly halved the wait. Take away the wait and the single batch won.</p>
-          <p class="lede">MEDJED lets you choose the split, cap concurrent work and check the answers before one owner signs off.</p>
+          <p class="lede">Should one agent read four documents, or four agents read one each? Choose how to split the work, cap what runs at once, and check every answer before one owner signs off.</p>
           <div class="actions">
             <a class="button primary" href="#study">Explore the experiment ↓</a>
             <a class="button secondary" href="#terminal">Run the demo</a>
           </div>
-          <ul class="chips" aria-label="Features">
-            <li>Custom terminal UI</li>
-            <li>Optional Codex consultation</li>
-            <li>AGPL-3.0-or-later</li>
-          </ul>
+          <p class="chips-line">Linux · Node.js 22.18+ · AGPL-3.0-or-later</p>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <div class="art-frame">
-            <div class="mark">
-              <svg viewBox="0 0 300 245" fill="none" stroke="currentColor" stroke-width="1.4">
-                <circle cx="150" cy="120" r="110" stroke-dasharray="1 5"/>
-                <path d="M30 50h15q15 0 15 15v34q0 16 18 16h20M30 185h15q15 0 15-15v-34q0-16 18-16h20M205 115h18q18 0 18-16V65q0-15 15-15h14M205 120h18q18 0 18 16v34q0 15 15 15h14"/>
-                <g fill="var(--panel)">
-                  <circle cx="22" cy="50" r="15"/><circle cx="22" cy="185" r="15"/>
-                  <circle cx="278" cy="50" r="15"/><circle cx="278" cy="185" r="15"/>
-                </g>
-                <g stroke="none" font-size="13" fill="var(--ink)" text-anchor="middle" font-family="monospace">
-                  <text x="22" y="55">A</text><text x="22" y="190">B</text>
-                  <text x="278" y="55">C</text><text x="278" y="190">D</text>
-                </g>
-              </svg>
-              <picture>
-                <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
-                <img src="medjed-mark.svg" width="682" height="1024" alt="">
-              </picture>
-            </div>
-            <pre class="art-example"><span class="dim">›</span> /demo 80
-<span class="dim">✓</span> A = blue      <span class="dim">✓</span> B = red
-<span class="dim">✓</span> C = green     <span class="dim">✓</span> D = yellow
-<span class="dim">4 facts verified locally</span></pre>
-          </div>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
+            <img class="hero-mark" src="medjed-mark.svg" width="682" height="1024" alt="">
+          </picture>
         </div>
       </div>
     </section>
@@ -93,7 +68,6 @@
         <div class="stat"><strong>420</strong><span>original offline batches</span></div>
         <div class="stat"><strong>48.4–50.9%</strong><span>less time with 80 ms waits</span></div>
         <div class="stat"><strong>7.3–10.8%</strong><span>more time with no waits</span></div>
-        <div class="stat"><strong>0</strong><span>new facts from duplicate reads</span></div>
       </div>
     </div>
 
@@ -227,6 +201,10 @@ node bench/run.mjs --quick
 node bench/run.mjs &gt; run.json</code></pre>
           </div>
         </div>
+        <pre class="art-example terminal-example" aria-label="Example demo output"><span class="dim">›</span> /demo 80
+<span class="dim">✓</span> A = blue      <span class="dim">✓</span> B = red
+<span class="dim">✓</span> C = green     <span class="dim">✓</span> D = yellow
+<span class="dim">4 facts verified locally</span></pre>
         <div class="pair">
           <div>
             <h3>Watch the work</h3>

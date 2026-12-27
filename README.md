@@ -1,8 +1,15 @@
-# MEDJED
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/medjed-mark-white.svg">
+    <img src="web/medjed-mark.svg" width="120" alt="MEDJED logo">
+  </picture>
+</p>
 
-**A terminal harness for deciding when to split work, how to combine it and what counts as done.**
+<h1 align="center">MEDJED</h1>
 
-[Explore the Swarm study](https://pee-ka-boo.github.io/MEDJED/#study) · [Research and source checks](docs/RESEARCH.md) · [Example plan](examples/review.json) · [Attribution](docs/REFERENCES.md)
+<p align="center"><strong>A terminal harness for deciding when to split work, how to combine it and what counts as done.</strong></p>
+
+<p align="center"><a href="https://pee-ka-boo.github.io/MEDJED/#study">Explore the Swarm study</a> · <a href="docs/RESEARCH.md">Research and source checks</a> · <a href="examples/review.json">Example plan</a> · <a href="docs/REFERENCES.md">Attribution</a></p>
 
 One editor needs a release note. The change description and a test count can be checked independently. The final text needs both. MEDJED lets you describe those dependencies, cap the calls and keep a failed check from silently reaching the editor. Use one request for work that shares context. Add a separate reviewer only when the answer could change a decision.
 
