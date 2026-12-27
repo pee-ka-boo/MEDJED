@@ -176,8 +176,8 @@ export async function run(questions: readonly Question[], worker: Worker, {
       let counts: Usage | undefined
       let outcome: Outcome = { error: 'Worker failed' }
       try {
-        // Even a worker that ignores AbortSignal cannot hold the batch past its
-        // deadline: the stop promise resolves independently of worker cooperation.
+        // A worker that ignores AbortSignal does not keep the scheduler waiting
+        // past the deadline; a synchronously blocked event loop can still delay it.
         const invocation = Promise.resolve().then(() => worker(prompt, call.signal))
         const result = invocation.then(
           answer => ({ kind: 'answer' as const, answer }),

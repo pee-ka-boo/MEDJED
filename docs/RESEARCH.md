@@ -25,7 +25,7 @@ The single bundle is the baseline because it can return every fact in one call. 
 
 Each run measures five plans at two delays over 21 rounds after a discarded warm-up round. The same seed (426) shuffles the ten conditions within each round. Each implementation resets its generator for run 2. The studies use different generators. Two runs of 210 batches give 420 samples per implementation, so both implementations cover 840 measured batches in total; warm-up rounds and controls are excluded. One sample is a full batch, not an individual worker. P50 and P95 are sorted observations 11 and 20. Changes divide the difference of two within-run medians by the baseline median. Paired wins compare elapsed times at the same round index.
 
-The timer covers a cold CLI launch, separate worker processes, message parsing and a comparison against the exact four document/color pairs. A worker sleeps once per document. The repeated arm deliberately assigns a new revision to identical input in the public implementation to force all eight calls. The original used a Python fixture. The public replication uses a Node.js fixture in a temporary directory with no provider on its executable search path. Both ran on Linux with Node.js 22.23.4. Timing varies with host load. The public runner reproduces the workload and checks. The earlier implementation is represented by its raw samples.
+The timer covers a cold CLI launch, separate worker processes, message parsing and a comparison against the exact four document/color pairs. A worker sleeps once per document. The repeated arm deliberately assigns a new revision to identical input in the public implementation to force all eight calls. The original used a Python fixture. The public replication uses a Node.js fixture in a temporary directory with no provider on its executable search path. Both ran on Linux with Node.js 22.23.4. Timing varies with host load. The public runner reproduces the workload and checks. The earlier implementation is represented by its raw samples. The published datasets predate the TypeScript migration; `bench/run.ts --quick` measures one round after warm-up, while a full run uses 21 rounds per condition.
 
 Run these commands from the repository root. A quick run exercises one measured round after warm-up. Omit it for the two complete runs.
 
@@ -37,13 +37,13 @@ node bench/run.ts > second.json
 node bench/summary.ts first.json second.json
 ```
 
-**Negative controls** run outside the timed sample. One reader returned purple for a blue document. The second control exceeded the output cap. Both fooled the original process-success check. The public adapter rejects the cut answer and still needs an independent fact check for the wrong color. The answer key rejected both controls in every run. The original files also include isolated reuse and voting examples. Three identical votes under different proposal IDs failed to reach a threshold of two. Those cases are independent of timing and excluded from all counts above.
+**Negative controls** run outside the timed sample. One reader returned purple for a blue document. The second control exceeded the output cap. Both fooled the original process-success check. The public adapter rejects the cut answer and still needs an independent fact check for the wrong color. The answer key rejected both controls in every run. Isolated reuse and voting cases are outside the timing datasets and excluded from all counts above.
 
 ## What to ship and what to measure next
 
 Start with one owner and explicit acceptance criteria. Keep dependent edits under one owner. Bundle work sharing most of the context. Parallelize independent waits and distinct evidence. Review a disputed claim only when the outcome can change the deliverable. Keep a checked answer if the reviewer supplies no stronger evidence. In the public example two branches feed a named final editor. This last step has its own budget cost.
 
-The scheduler enforces dependency order, exact reuse within a batch, a call ceiling and a shared deadline. It does not infer semantic equivalence or choose an optimal live width. The local demo's estimate compares one setup plus serial waits against one setup plus three extra dispatch costs and the longest wave of waits. Its assumed costs are illustrative. Real plans use an explicit limit. All declared tasks are required, so leave optional reviews out of the plan unless they are needed.
+The scheduler enforces dependency order, exact reuse within a batch, a call ceiling and a shared deadline. It does not infer semantic equivalence or choose an optimal live width. The local demo's estimate compares one setup plus serial waits against one setup plus three extra dispatch costs and the longest wave of waits. Its assumed costs are illustrative. Real plans use an explicit limit. Tasks are required unless marked `optional`; optional branches use spare capacity and are cancelled once required work settles.
 
 | Measure | Definition for a live trial |
 | --- | --- |
@@ -60,7 +60,7 @@ For real tasks, compare success at the same acceptance threshold. Track median a
 
 ## External evidence and its limits
 
-I searched OpenAlex for work on budgeted single versus multi-agent systems, software engineering, parallel latency and debate. I matched titles and identifiers against arXiv PDFs, including revised versions. The links pair the version used for the figures with its OpenAlex work record. A merged publication record can have a different DOI or publication date from the preprint. This is a targeted review of contrasting results. Citation counts and repository stars played no role.
+We searched OpenAlex for work on budgeted single versus multi-agent systems, software engineering, parallel latency and debate. We matched titles and identifiers against arXiv PDFs, including revised versions. The links pair the version used for the figures with its OpenAlex work record. A merged publication record can have a different DOI or publication date from the preprint. This is a targeted review of contrasting results. Citation counts and repository stars played no role.
 
 ### Which kinds of work benefit?
 

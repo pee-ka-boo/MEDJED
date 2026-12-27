@@ -37,33 +37,28 @@ const CONTENT_RULES: readonly PatternRule[] = [
   { id: 'absolute-home-path-windows', category: 'private-path', pattern: /[A-Za-z]:\\Users\\[A-Za-z0-9._-]+/ },
   {
     id: 'private-repo-path', category: 'private-path',
-    pattern: reg('private[\\\\/]+agent-' + 'design'),
+    pattern: /private[\\/]+[A-Za-z0-9._-]+(?:[\\/]|$)/,
   },
   {
     id: 'private-experience-path', category: 'private-path',
-    pattern: reg('bootstrap[\\\\/]+configs[\\\\/]+' + 'medjed[\\\\/]+experience'),
+    pattern: /bootstrap[\\/]+configs[\\/]+[A-Za-z0-9._-]+[\\/]+experience(?:[\\/]|$)/,
   },
   {
-    id: 'private-plugin-identifier-generator', category: 'private-identifier',
-    pattern: reg('dsh-infinite-' + 'gen-n'),
-  },
-  {
-    id: 'private-plugin-identifier-groups', category: 'private-identifier',
-    pattern: reg('dsh-medjed-' + 'groups'),
+    id: 'private-plugin-identifier', category: 'private-identifier',
+    pattern: /\bdsh-(?:[a-z0-9]+-){1,}(?:gen-[a-z0-9]+|groups|internal|private)\b/,
   },
   {
     id: 'private-toolkit-kernel-path', category: 'private-identifier',
-    pattern: reg('toolkit[\\\\/]+kernel'),
+    pattern: /toolkit[\\/]+[A-Za-z0-9._-]+(?:[\\/]|$)/,
   },
   {
     id: 'internal-tool-identifier', category: 'private-identifier',
-    pattern: reg('medjed_(?:check|exec|ledger_verify|claim_add|claim_report|intel)'),
+    pattern: /\bmedjed_[a-z][a-z0-9_]+\b/,
   },
   {
     id: 'engagement-identifier', category: 'engagement',
     pattern: reg(
-      '\\b(?:range-' + 'lab|dst-' + 'pentest)\\b' +
-      '|\\bengagement(?:[_-](?:id|name|data|notes?|file)|Id|ID)\\b' +
+      '\\bengagement(?:[_-](?:id|name|data|notes?|file)|Id|ID)\\b' +
       '|(?:^|[\\\\/])engagements?[\\\\/]',
     ),
   },

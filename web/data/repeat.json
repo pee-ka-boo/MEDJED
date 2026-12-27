@@ -1,30 +1,4 @@
 {
-  "ballots": {
-    "same-id": {
-      "outcome": "accepted",
-      "participation": 3,
-      "tally": {
-        "abstain": 0,
-        "proposal:p1": 3,
-        "proposal:p2": 0,
-        "proposal:p3": 0,
-        "reject_all": 0
-      },
-      "threshold": 2
-    },
-    "split-ids": {
-      "outcome": "escalated",
-      "participation": 3,
-      "tally": {
-        "abstain": 0,
-        "proposal:p1": 1,
-        "proposal:p2": 1,
-        "proposal:p3": 1,
-        "reject_all": 0
-      },
-      "threshold": 2
-    }
-  },
   "controls": {
     "long": {
       "accepted": false,
@@ -41,33 +15,6 @@
       "ms": 191.97,
       "pairs": 4,
       "truncated": 0
-    }
-  },
-  "ledger": {
-    "duplicate": {
-      "candidate": null,
-      "reason": "duplicate_of:original",
-      "state": "linked"
-    },
-    "irrelevant": {
-      "candidate": null,
-      "reason": "gate:answer_cannot_change_decision",
-      "state": "skipped"
-    },
-    "new-edition": {
-      "candidate": "original",
-      "reason": "raised",
-      "state": "raised"
-    },
-    "original": {
-      "candidate": null,
-      "reason": "raised",
-      "state": "raised"
-    },
-    "settled": {
-      "candidate": null,
-      "reason": "gate:deterministic_check_sufficient",
-      "state": "skipped"
     }
   },
   "node": "v22.23.4",

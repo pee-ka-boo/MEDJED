@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>MEDJED — Swarm and Super-agent orchestration in the terminal</title>
-  <meta name="description" content="Orchestrate dependency-aware Swarm plans with explicit budgets and checks, apply Super-agent design principles, and bring in read-only Codex or Claude consultation when a second opinion helps.">
+  <title>MEDJED — Swarm workflows and Super-agent-style delegation</title>
+  <meta name="description" content="Terminal orchestrator for Swarm workflows and Super-agent-style delegation. Run dependency-aware plans with explicit limits, expected-answer checks, and optional read-only Codex or Claude consultation.">
   <link rel="canonical" href="https://pee-ka-boo.github.io/MEDJED/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pee-ka-boo.github.io/MEDJED/">
-  <meta property="og:title" content="MEDJED — Swarm and Super-agent orchestration in the terminal">
-  <meta property="og:description" content="Plan dependencies, run bounded Swarm workers, check evidence and keep final delivery with the caller. Built on Super-agent design principles, with read-only Codex or Claude consultation when a second opinion helps.">
+  <meta property="og:title" content="MEDJED — Swarm workflows and Super-agent-style delegation">
+  <meta property="og:description" content="Terminal orchestrator for Swarm workflows and Super-agent-style delegation. Plan dependencies, run bounded Swarm workers, compare replies with expected answers, and keep final delivery with the caller.">
   <meta property="og:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,10 +33,10 @@
       </a>
       <nav class="site-nav" aria-label="Main">
         <a href="#design">How it works</a>
-        <a href="#foundations">Foundations</a>
-        <a href="#study">Swarm study</a>
-        <a href="#terminal">Terminal</a>
-        <a href="#research">Research</a>
+        <a href="#background">Background</a>
+        <a href="#study">Study</a>
+        <a href="#terminal">Demo</a>
+        <a href="#limits">Limits</a>
       </nav>
       <a class="nav-cta" href="https://github.com/pee-ka-boo/MEDJED">GitHub ↗</a>
     </div>
@@ -45,10 +45,10 @@
     <section class="hero" aria-labelledby="title">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Open-source terminal orchestrator</p>
+          <p class="eyebrow">Open-source orchestrator</p>
           <h1 id="title">MEDJED</h1>
           <p class="tagline">Split work when it helps. Check it before it counts.</p>
-          <p class="lede">Run dependent model calls as one Swarm, within limits you set. If a check fails, the work that depends on it stops. Built on Super-agent design principles, with Codex and Claude on call for a second opinion.</p>
+          <p class="lede">Run dependent model calls as one Swarm under explicit concurrency, call and time limits. Tasks wait for prerequisites; a failed expected-answer check blocks dependent work. Optional read-only Codex or Claude consultation stays outside the Swarm.</p>
           <div class="actions">
             <a class="button primary" href="#design">See how Swarm works ↓</a>
             <a class="button secondary" href="#terminal">Run the offline demo</a>
@@ -66,9 +66,9 @@
 
     <div class="stats">
       <div class="wrap stats-grid">
-        <div class="stat"><strong>Swarm</strong><span>Dependency-aware execution within limits</span></div>
-        <div class="stat"><strong>Super-agent</strong><span>Explicit delegation, evidence before sign-off</span></div>
-        <div class="stat"><strong>Consult</strong><span>Codex for code, Claude for design and business</span></div>
+        <div class="stat"><strong>Swarm</strong><span>Dependency-aware plans within explicit limits</span></div>
+        <div class="stat"><strong>Checks</strong><span>Complete replies and expected-answer matches reported separately</span></div>
+        <div class="stat"><strong>Consult</strong><span>Optional, read-only Codex or Claude; Codex for heavy technical work, Claude for hard judgment</span></div>
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow">01 &nbsp; / &nbsp; How it works</p>
-          <h2 id="design-title">Many workers. One final decision.</h2>
+          <h2 id="design-title">How a Swarm runs</h2>
           <p class="section-lede">A release note needs a correct test count and a clear description. Prepare them separately, check the count, then combine them. If the count is wrong, the final edit is never sent.</p>
         </div>
         <div class="arch" aria-label="Swarm architecture: plan, bounded run, check, combine and decide">
@@ -92,7 +92,7 @@
                 <div class="arch-workers">
                   <div class="arch-node"><strong>Count the tests</strong><span>expected: exactly 5</span></div>
                   <div class="arch-node"><strong>Draft the change</strong><span>one-line menu edit</span></div>
-                  <div class="arch-node dotted"><strong>Optional comparison</strong><span>spare capacity only</span></div>
+                  <div class="arch-node dotted"><strong>Optional comparison</strong><span>illustrative · spare capacity</span></div>
                 </div>
               </div>
               <div class="arch-stage">
@@ -105,10 +105,10 @@
               </div>
               <div class="arch-stage">
                 <small>5 · Decide</small>
-                <div class="arch-node"><strong>You sign off</strong><span>caller owns delivery</span></div>
+                <div class="arch-node"><strong>You decide</strong><span>caller owns delivery</span></div>
               </div>
             </div>
-            <p class="arch-skip">If the count fails → <strong>Final note skipped</strong>; optional branches never hold up the required decision.</p>
+            <p class="arch-skip">If the count fails → <strong>Final note skipped</strong>. Optional branches are cancelled once required work settles; a running optional branch can delay newly ready required work until a slot frees.</p>
           </div>
           <div class="consult-block">
             <div class="section-head compact">
@@ -116,58 +116,57 @@
               <h3>Need a second opinion?</h3>
             </div>
             <div class="consult-grid">
-              <article class="consult-card codex"><h3>Codex · default</h3><p>Start here for code. Ask about architecture, debugging or test strategy. <code>/consult QUESTION</code></p></article>
-              <article class="consult-card claude"><h3>Claude · by choice</h3><p>Bring in Claude for visual direction, frontend critique or business planning. It costs more, so save it for questions that need that judgment. <code>/consult --provider claude QUESTION</code></p></article>
+              <article class="consult-card codex"><h3>Codex · default</h3><p>Start here for heavy technical work: implementation, debugging, code analysis or test strategy. <code>/consult QUESTION</code></p></article>
+              <article class="consult-card claude"><h3>Claude · by choice</h3><p>Bring in Claude for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price provider calls; check current billing and keep the question compact. <code>/consult --provider claude QUESTION</code></p></article>
             </div>
             <p class="section-note">Consultation is text-only and in English; you choose the reviewer and keep the final decision.</p>
           </div>
         </div>
         <div class="card-grid">
-          <article class="card"><h3>Keep shared context together</h3><p>If every step needs the same background, use one worker. Split only what can stand alone. Set concurrency, call budget and a deadline for the batch.</p></article>
-          <article class="card"><h3>Let optional work stay optional</h3><p>Extra comparisons use spare capacity and are cancelled once required work settles. Exact requests with the same revision share one answer; reuse spends no call.</p></article>
-          <article class="card"><h3>Know what was checked</h3><p><strong>Complete</strong> means a full reply arrived. <strong>Verified</strong> means it matched the answer you expected. A failed prerequisite blocks its dependents.</p></article>
+          <article class="card"><h3>Keep shared context together</h3><p>If every step needs the same background, use one worker. Split only what can stand alone. In the terminal, <code>/width</code> sets concurrency; CLI commands accept <code>--concurrency</code>, <code>--max-calls</code> and <code>--timeout</code>.</p></article>
+          <article class="card"><h3>Let optional work stay optional</h3><p>Extra comparisons use spare capacity and are cancelled once required work settles. Identical rendered prompts with the same revision share one answer; reuse spends no call.</p></article>
+          <article class="card"><h3>Know what was checked</h3><p><strong>Complete</strong> means a full reply arrived. <strong>Verified</strong> means the trimmed text matched your expected answer; it does not establish factual correctness. A failed prerequisite blocks its dependents.</p></article>
         </div>
         <p class="section-note"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/examples/review.json">Read the release note plan →</a></p>
       </div>
     </section>
 
-    <section class="section alt" id="foundations" aria-labelledby="foundations-title">
+    <section class="section alt" id="background" aria-labelledby="background-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">02 &nbsp; / &nbsp; Super-agent foundations</p>
-          <h2 id="foundations-title">Super-agent design, made inspectable.</h2>
-          <p class="section-lede">MEDJED brings the Super-agent design pattern to the terminal. The DeepSeek Harness team's design article and research prototype describe explicit work, separated coordination and execution, evidence-backed reporting and attention-minimal supervision. Alongside agent-loop and orchestration practice from Anthropic, Google and OpenAI, these ideas shape what MEDJED builds — and what it leaves out.</p>
+          <p class="eyebrow">02 &nbsp; / &nbsp; Design background</p>
+          <h2 id="background-title">What shaped the design, and what is not claimed.</h2>
+            <p class="section-lede">MEDJED is an independent project. The sources below provide context, not validation: their experiments were not reproduced here, and only MEDJED's tests, demo and recorded study describe its behavior.</p>
         </div>
         <div class="pillars">
           <article class="pillar">
             <p class="eyebrow">Product pillar</p>
             <h3>Swarm execution</h3>
-            <p>Dependency-aware plans, hard budgets and checks before results count.</p>
+            <p>Dependency-aware plans, hard limits and exact-text checks before results count.</p>
             <a href="#design">See how Swarm works ↓</a>
           </article>
           <article class="pillar">
-            <p class="eyebrow">Research foundation</p>
-            <h3>Super-agent design</h3>
-            <p>Explicit delegation, verifiable outcomes and human sign-off.</p>
+            <p class="eyebrow">Design context</p>
+            <h3>Super-agent article and prototype</h3>
+            <p>A narrower terminal subset: caller-owned plans, explicit limits, checks, read-only consultation and caller review.</p>
             <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">Read the research prototype ↗</a>
           </article>
         </div>
         <div class="card-grid foundation-cards">
-          <article class="card"><h3>Verifiable outcomes</h3><p>Expected answers separate <strong>complete</strong> from <strong>verified</strong>; a failed check stops dependent work. Informed by DeepSeek-R1, Prover-V2 and Math-V2's verifiable outcomes, and Anthropic's evaluator–optimizer pattern.</p></article>
-          <article class="card"><h3>Bounded loops</h3><p>Every batch has finite calls and a hard deadline; optional branches never hold up the required result. Informed by Anthropic agent-loop practice, Google's co-scientist and scaling-agent systems findings, DeepSeek effort tiers and OpenAI Agents SDK runner controls.</p></article>
-          <article class="card"><h3>Human authority</h3><p>Codex and Claude are read-only consultants; the caller keeps the plan and the final decision. Informed by the Super-agent attention principle, OpenAI handoffs and guardrails, and Anthropic's advisor practice.</p></article>
+          <article class="card"><h3>Super-agent design article and prototype</h3><p>MEDJED adapts a narrower terminal subset: caller-owned plans, explicit limits, expected-answer checks, optional read-only consultation and caller review. The prototype's event Sources, Tickets, transactional outbox and autonomous workflows are not implemented.</p></article>
+          <article class="card"><h3>Agent orchestration practice</h3><p>Anthropic's agent guidance, the OpenAI Agents SDK and scaling-agent-systems research inform bounded loops, caller authority and coordination overhead. Their reported results are not evidence for MEDJED.</p></article>
+          <article class="card"><h3>Verification-related research</h3><p>DeepSeek-R1, Prover-V2 and Math-V2 study learned rewards and formal proof. MEDJED's <code>expect</code> checks compare text after trimming; they are not learned verification or formal proof.</p></article>
         </div>
-        <p class="section-note">Research references: DeepSeek Harness Team, <em>Exploring Super-agent Design: Towards a More Autonomous Agent System</em> (2026) and <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">dsh-superagent-prototype</a>; DeepSeek-R1, DeepSeek-Prover-V2, DeepSeekMath-V2 and DeepSeek-V4.1-Flash; Google AI co-scientist, scaling-agent-systems study and Co-RedTeam; Anthropic, <em>Building effective agents</em> and <em>How we built our multi-agent research system</em>; OpenAI Agents SDK, practical guide and <em>Unrolling the Codex agent loop</em>. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">annotated references ↗</a>.</p>
-        <p class="section-note">MEDJED is independent and not affiliated with or endorsed by DeepSeek, Google, Anthropic or OpenAI. These sources are design references, not validation; MEDJED's own tests and results are the evidence for its behaviour.</p>
+        <p class="section-note">This section lists design context, not validation. Full source types, links and scope notes are in <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">References ↗</a>. MEDJED is independent and not affiliated with or endorsed by DeepSeek, Google, Anthropic or OpenAI.</p>
       </div>
     </section>
 
     <section class="section" id="study" aria-labelledby="study-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">03 &nbsp; / &nbsp; Swarm study</p>
+          <p class="eyebrow">03 &nbsp; / &nbsp; Offline study</p>
           <h2 id="study-title">When does parallel work pay off?</h2>
-          <p class="section-lede">An offline scheduling study: a simulated worker reads a color from each of four documents. Every plan must return the same four facts. Switch off the 80 ms wait per document to see what the extra processes cost.</p>
+          <p class="section-lede">A small synthetic scheduling study: a simulated worker reads a color from each of four documents. Every plan must return the same four facts. Switch off the 80 ms wait per document to see what the extra processes cost. This measures scheduling overhead, not model accuracy or provider cost.</p>
         </div>
         <div class="experiment">
           <form id="controls">
@@ -199,10 +198,10 @@
                 <thead><tr><th scope="col">Execution plan</th><th scope="col">Elapsed time</th><th scope="col" class="num">ms</th><th scope="col" class="delta">vs. bundle</th></tr></thead>
                 <tbody id="bars" style="--bundle: 496.86">
                   <tr><th scope="row">One bundle</th><td class="bar-cell"><meter aria-hidden="true" value="496.86" min="0" max="800"></meter></td><td class="num">497</td><td class="delta">baseline</td></tr>
-                  <tr><th scope="row">Four in series</th><td class="bar-cell"><meter aria-hidden="true" value="605.17" min="0" max="800"></meter></td><td class="num">605</td><td class="delta">+21.8%</td></tr>
-                  <tr><th scope="row">Two at a time</th><td class="bar-cell"><meter aria-hidden="true" value="400.59" min="0" max="800"></meter></td><td class="num">401</td><td class="delta">−19.4%</td></tr>
-                  <tr><th scope="row">Four at once</th><td class="bar-cell"><meter aria-hidden="true" value="256.47" min="0" max="800"></meter></td><td class="num">256</td><td class="delta">−48.4%</td></tr>
-                  <tr><th scope="row">Eight, four at once</th><td class="bar-cell"><meter aria-hidden="true" value="381.34" min="0" max="800"></meter></td><td class="num">381</td><td class="delta">−23.3%</td></tr>
+                  <tr><th scope="row">Four serial calls</th><td class="bar-cell"><meter aria-hidden="true" value="605.17" min="0" max="800"></meter></td><td class="num">605</td><td class="delta">+21.8%</td></tr>
+                  <tr><th scope="row">Four calls, width 2</th><td class="bar-cell"><meter aria-hidden="true" value="400.59" min="0" max="800"></meter></td><td class="num">401</td><td class="delta">−19.4%</td></tr>
+                  <tr><th scope="row">Four calls, width 4</th><td class="bar-cell"><meter aria-hidden="true" value="256.47" min="0" max="800"></meter></td><td class="num">256</td><td class="delta">−48.4%</td></tr>
+                  <tr><th scope="row">Eight calls, width 4</th><td class="bar-cell"><meter aria-hidden="true" value="381.34" min="0" max="800"></meter></td><td class="num">381</td><td class="delta">−23.3%</td></tr>
                 </tbody>
               </table>
               <p>Lower is faster. The line marks the one-bundle time. Each row represents 21 measured batches. The last row reads each document twice.</p>
@@ -224,11 +223,11 @@
         <div class="study-notes">
           <h3>Did the result hold up?</h3>
           <p>With 80 ms waits, four workers beat a bundle in all 42 paired rounds of the original study; without waits, they won only 9. Starting more processes has a cost, even when every answer is correct. Another 420 batches with the public CLI and a Node.js worker held the direction: 46.8–47.3% less median time with waits and 5.9–9.2% more without them.</p>
-          <p class="caveat">These are synthetic scheduling measurements. They cannot predict provider costs, model accuracy or the best concurrency for your project.</p>
+          <p class="caveat">These are synthetic scheduling measurements from one small four-document fixture on one host. They cannot predict provider costs, model accuracy, live latency or the best concurrency for your project.</p>
         </div>
         <details>
           <summary>Method, datasets and negative controls</summary>
-          <p>Each run shuffled five plans at both delays. We discarded one warm-up per condition and kept 21 rounds. Timings include CLI startup, worker processes and the answer check. Both runs within each study used the same shuffle seed.</p>
+          <p>Each run shuffled five plans at both delays. We discarded one warm-up per condition and kept 21 rounds. Timings include CLI startup, worker processes and the answer check. Both runs within each study used the same shuffle seed. The published datasets predate the TypeScript migration; <code>bench/run.ts --quick</code> measures one round after warm-up.</p>
           <p>Original study &nbsp; <a href="data/samples.json">Run 1 JSON</a> · <a href="data/repeat.json">Run 2 JSON</a><br>
           Public replication &nbsp; <a href="data/public1.json">Run 1 JSON</a> · <a href="data/public2.json">Run 2 JSON</a></p>
           <p>Outside the timed batches, we gave one worker the wrong color and forced another reply past the length limit. The original CLI reported success in both cases. The public CLI flagged truncation, but still returned the wrong color as a complete response. Comparing the answers with known facts caught both failures in every run.</p>
@@ -246,7 +245,7 @@
         </div>
         <div class="code-grid">
           <div class="code-card">
-            <div class="code-head">Open the custom TUI</div>
+            <div class="code-head">Open the terminal UI</div>
             <pre><code>git clone https://github.com/pee-ka-boo/MEDJED.git
 cd MEDJED
 node src/cli.ts</code></pre>
@@ -258,50 +257,44 @@ node bench/run.ts --quick
 node bench/run.ts &gt; run.json</code></pre>
           </div>
         </div>
-        <pre class="art-example terminal-example" aria-label="Example demo output"><span class="dim">›</span> /demo 80
-<span class="dim">✓</span> A = blue      <span class="dim">✓</span> B = red
-<span class="dim">✓</span> C = green     <span class="dim">✓</span> D = yellow
-<span class="dim">4 facts verified locally</span></pre>
+        <pre class="art-example terminal-example" aria-label="Example terminal output from /demo 80"><span class="dim">›</span> /demo 80
+<span class="dim">✓</span> A  verified
+A = blue
+<span class="dim">✓</span> B  verified
+B = red
+<span class="dim">✓</span> C  verified
+C = green
+<span class="dim">✓</span> D  verified
+D = yellow
+#1   164 ms  ·  4 local reads  ·  0 reused</pre>
         <div class="pair">
           <div>
             <h3>Watch the work</h3>
-            <p>Type <code>/demo 0</code> and <code>/demo 80</code> to see the local planner choose a bundle or parallel reads. The in-process demo illustrates the decision. The benchmark starts fresh CLI processes for each batch.</p>
+            <p>Type <code>/demo 0</code> and <code>/demo 80</code> to see the local planner choose a bundle or parallel reads. The in-process demo illustrates the decision. The benchmark starts fresh CLI processes for each batch. Both are synthetic and offline.</p>
             <p>Press <kbd>Tab</kbd> to enter the sidebar. Inspect the task list, agent status, groups and usage. Press <kbd>Esc</kbd> to return to your draft.</p>
           </div>
           <div>
             <h3>Ask for a second opinion</h3>
-            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one English question, <code>/consult</code> defaults to Codex for code and technical advice; <code>/consult --provider claude</code> selects Claude for visual, frontend and business-planning questions (Claude costs more). OpenCode remains optional.</p>
-            <p>Provider calls send your text outside the terminal and may incur charges. Read the <a href="https://github.com/pee-ka-boo/MEDJED#readme">setup guide</a> before using live models.</p>
+            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one English question, <code>/consult</code> defaults to Codex for heavy technical work; <code>/consult --provider claude</code> is optional for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price Codex or Claude calls; check current provider billing and keep briefs compact. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/CONSULTATION.md">consultation guide</a> for routing and limits.</p>
+            <p>Provider calls send your text outside the terminal and may incur charges. Read the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/USAGE.md">usage guide</a> before using live models.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="research" aria-labelledby="research-title">
+    <section class="section" id="limits" aria-labelledby="limits-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">05 &nbsp; / &nbsp; Research notes</p>
-          <h2 id="research-title">What should another agent earn?</h2>
-          <p class="section-lede">A shorter wait, an independent fact or a caught mistake. Ten papers and four code reviews helped shape the study. These figures come from the cited experiments.</p>
+          <p class="eyebrow">05 &nbsp; / &nbsp; Limits</p>
+          <h2 id="limits-title">What MEDJED does not do</h2>
+          <p class="section-lede">These boundaries matter as much as the features.</p>
         </div>
-        <ul class="findings">
-          <li class="finding">
-            <a class="finding-source" href="https://arxiv.org/abs/2602.02276v2">Kimi K2.5 ↗</a>
-            <p class="finding-text">Trained orchestration raised WideSearch Item-F1.</p>
-            <p class="finding-figure">72.7 → 79.0</p>
-          </li>
-          <li class="finding">
-            <a class="finding-source" href="https://arxiv.org/abs/2603.21489v2">CAID ↗</a>
-            <p class="finding-text">Four engineers and a manager beat a solo agent on Commit0-Lite at 2.29× the time and 4.26× the cost.</p>
-            <p class="finding-figure">+6.0 points</p>
-          </li>
-          <li class="finding">
-            <a class="finding-source" href="https://arxiv.org/abs/2608.05791v1">TIPEX ↗</a>
-            <p class="finding-text">Balanced splitting beat aggressive splitting on GAIA level 2 with five replicas.</p>
-            <p class="finding-figure">37% vs 25%</p>
-          </li>
-        </ul>
-        <p class="doc-links"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md">Read the full study ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/bench/run.ts">Reproduction ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/src/swarm.ts">Scheduler ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">References ↗</a></p>
+        <div class="card-grid">
+          <article class="card"><h3>Exact-text checks only</h3><p>The <code>expect</code> field compares trimmed text. It does not judge factual accuracy, reasoning quality or whether prose is correct.</p></article>
+          <article class="card"><h3>No automatic tuning</h3><p>You choose the split and limits. The terminal exposes <code>/width</code> for concurrency; CLI commands accept <code>--concurrency</code>, <code>--max-calls</code> and <code>--timeout</code>. MEDJED does not infer the best width, retry provider calls or run votes.</p></article>
+          <article class="card"><h3>Synthetic study</h3><p>The four-document study measures offline scheduling with simulated workers. It does not predict live latency, provider cost or model quality.</p></article>
+        </div>
+        <p class="doc-links"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/USAGE.md">Usage and limits ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md">Study methods ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/src/swarm.ts">Scheduler ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">References ↗</a></p>
       </div>
     </section>
   </main>
@@ -320,8 +313,9 @@ node bench/run.ts &gt; run.json</code></pre>
       </div>
       <nav aria-label="Footer">
         <a href="#design">How it works</a>
-        <a href="#foundations">Foundations</a>
-        <a href="#study">Swarm study</a>
+        <a href="#background">Background</a>
+        <a href="#study">Study</a>
+        <a href="#limits">Limits</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/NOTICE">Notice</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/LICENSE">AGPL-3.0-or-later</a>
         <a href="#main">Back to top ↑</a>

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "description": "A terminal harness for running dependent model calls with explicit limits and acceptance checks.",
+  "description": "Terminal orchestrator for Swarm workflows and Super-agent-style delegation.",
   "license": "AGPL-3.0-or-later",
   "engines": { "node": ">=22.18" },
   "bin": { "medjed": "./src/cli.ts" },
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "verify:public-surface": "node scripts/verify-public-surface.ts",
     "test": "node scripts/verify-public-surface.ts && node --test \"test/**/*.test.ts\"",
-    "study": "node bench/summary.ts",
+    "study": "node bench/summary.ts web/data/*.json",
     "bench": "node bench/run.ts"
   },
   "devDependencies": {

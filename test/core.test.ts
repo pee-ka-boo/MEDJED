@@ -204,7 +204,7 @@ test('one deadline covers all running and queued work', async () => {
   assert(batch.results.every(row => row.status === 'cancelled' && /deadline/i.test(row.error!)))
 })
 
-test('a worker that ignores AbortSignal cannot hold the batch past its deadline', async () => {
+test('a worker that ignores AbortSignal does not extend a pending deadline', async () => {
   const started = performance.now()
   const batch = await run([task('a'), task('b'), task('c')], () => new Promise<never>(() => {}), {
     concurrency: 2, timeout: 30,

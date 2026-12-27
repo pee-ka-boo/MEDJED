@@ -107,7 +107,7 @@ const help = [
 const tone = (code: string, text: string): string => '\x1b[' + code + 'm' + text + '\x1b[0m'
 const gold = (text: string): string => tone('38;5;179', text)
 const dim = (text: string): string => tone('38;5;245', text)
-const accent = (text: string): string => tone('1;38;5;173', text)
+const accent = (text: string): string => tone('1;38;5;25', text)
 const tabs = ['Todo', 'Agents', 'Groups', 'Usage']
 
 const emptyUsage = (): SessionUsage => ({
@@ -292,13 +292,16 @@ export async function command(s: State, input: string, redraw: () => void, signa
     else s.jobs.unshift(job)
     redraw()
   } }
+  const labelEnabled = name === '/swarm' || (s.swarm && name !== '/consult')
   const tasks = questions(name.startsWith('/') ? arg : input, name === '/swarm' || (name !== '/consult' && s.swarm))
   if (!local) for (const task of tasks) {
     const match = /^\[([^\]]{1,28})\/([^\]]{1,28})\]\s+(.+)$/u.exec(task.prompt)
-    if (match && (name === '/swarm' || (s.swarm && name !== '/consult'))) {
+    if (match && labelEnabled) {
       task.group = match[1]
       task.name = match[2]
       task.prompt = match[3]
+    } else if (labelEnabled && /^\[[^\]]*\/[^\]]*\]/u.test(task.prompt)) {
+      throw Error('Use [Group/Name] with 1–28 characters per part.')
     }
   }
   const batch = local ? await demo(options, Number(arg || 80)) : await run(tasks, provider ?? workerFor(source), options)

@@ -4,7 +4,9 @@ Use one reviewer for a specific uncertainty. Give it only the evidence it needs.
 
 ## Provider roles
 
-Codex is the default and is intended for code, architecture, debugging and test-strategy questions. Claude Code is selected explicitly for visual direction, frontend critique, positioning and business-planning questions; its billing rates are higher, so keep code questions on Codex unless you deliberately choose another provider. OpenCode remains an optional adapter. MEDJED never routes by topic or switches providers automatically.
+Route by difficulty, not size. Codex is the default for heavy technical work: complex implementation, debugging, code analysis, test strategy, and large or repetitive tasks. Claude Code is selected explicitly for genuinely difficult reasoning, architecture, UX/visual or business questions, or when a consequential uncertainty remains after Codex's answer; send only the unresolved question with compact context and keep routine code work on Codex. MEDJED reports usage but does not price Codex or Claude calls, so check current provider billing before choosing on cost. Route directly to Claude when that need is clear upfront; use both only for high-consequence, hard-to-reverse decisions with real residual uncertainty, as separate single-provider batches reconciled against evidence. Do not consult for routine lookups or deterministic fixes.
+
+Useful difficulty signals are competing hypotheses that survive checks, coupled cross-system invariants, underspecified trade-offs, weak verifiability, or a demonstrated reasoning failure after a substantive attempt. OpenCode remains an optional adapter. MEDJED never switches providers automatically, and one provider serves each batch.
 
 ## Choose one provider
 
@@ -28,7 +30,7 @@ Use trusted CLI binaries. Set an absolute executable path in `MEDJED_CODEX_BIN`,
 
 The deadline and concurrency limit apply to the entire plan. Each distinct dispatch increments the call count. The CLI itself may retry HTTP requests. MEDJED cannot impose a provider-side spending cap. Truncated replies fail acceptance. Unchecked prose still needs review. The terminal keeps separate counters per provider. Claude cache reads and writes are included in input, Codex cached input is already included, and OpenCode reports separate input, cache, output and reasoning components. OpenCode Flash amounts are estimates. An observed internal retry makes OpenCode usage unknown. Codex and Claude amounts remain unpriced.
 
-## What was measured
+## Local startup check (one-off, not a benchmark)
 
 On Linux and Node 22.23.4, each CLI answered the same short question five times against a local HTTP fixture with a fixed reply. Each run included process startup, a fresh working directory and final result validation. The fixture saw an English instruction and zero tools on every request. The CLI elapsed times in milliseconds were as follows.
 
@@ -38,6 +40,6 @@ On Linux and Node 22.23.4, each CLI answered the same short question five times 
 | Claude Code | 160, 137, 117, 118, 123 | 123 |
 | OpenCode | 860, 799, 762, 777, 797 | 797 |
 
-This measures local overhead on one host. It excludes real inference, network latency and billed cost. The small timing difference between Codex and Claude Code cannot establish a winner. Direct Flash avoids the extra OpenCode startup when both routes would ask Flash the same question. They are not independent model votes.
+This measures local overhead on one host. It excludes real inference, network latency and billed cost. The small timing difference between Codex and Claude Code cannot establish a winner. Direct Flash avoids the extra OpenCode startup when both routes would ask Flash the same question. They are not independent model votes. The five samples per CLI are shown above; the original timing fixture is not part of this repository.
 
 Run `node --test test/cli.test.ts test/consult.test.ts` to check the protocol fixtures offline. These tests use synthetic executables and do not reproduce the timing table. To compare real reviewers, freeze a set of document questions and answer keys, randomize the order, then compare verified success, corrections, regressions, time to acceptance and billed cost per accepted result.

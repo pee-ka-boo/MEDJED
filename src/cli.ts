@@ -11,8 +11,9 @@ const help = 'MEDJED   /   Swarm terminal harness\n\n' +
   '  node src/cli.ts ask "question"               one Flash turn\n' +
   '  node src/cli.ts swarm < plan.json            dependency graph via Flash\n' +
   '  node src/cli.ts delegate consult < plan.json English consultation (default Codex)\n\n' +
+  '  Codex: heavy technical work. Claude: difficult reasoning, architecture, UX or business judgment.\n' +
   'Options: --provider flash|codex|claude|opencode (consult excludes flash)\n  --concurrency 1..8   --max-calls 1..32   --timeout 1..900000 (ms)\n' +
-  'Send only information suitable for your provider. See README.md for the schema.'
+  'Send only information suitable for your provider. See docs/USAGE.md for the schema.'
 
 async function readPlan(): Promise<Question[]> {
   if (process.stdin.isTTY) throw Error('Pipe a questions JSON object on stdin')

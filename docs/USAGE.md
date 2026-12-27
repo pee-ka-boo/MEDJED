@@ -30,10 +30,10 @@ The terminal starts with provider `flash`, Swarm off and width 2. Plain input go
 | Command | Effect |
 | --- | --- |
 | `/help` | List controls. |
-| `/demo 0`, `/demo 80` | Run the local four-document check with 0 or 80 ms simulated wait per document. |
+| `/demo 0`, `/demo 80` | Run the local four-document check with 0 or 80 ms simulated wait per document. Bare `/demo` uses 80. |
 | `/consult QUESTION`, `/consult --provider claude QUESTION`, `/consult --provider opencode QUESTION` | Ask one question in English. The default is Codex. Swarm stays unchanged. |
 | `/swarm A \|\| B` | Send independent questions once for this turn. |
-| `/swarm on`, `/swarm off` | Split subsequent plain input at `\|\|`. |
+| `/swarm on`, `/swarm off`, `/swarm` | Split subsequent plain input at `\|\|`; bare `/swarm` toggles. |
 | `/provider flash`, `/provider codex`, `/provider claude`, `/provider opencode` | Select the provider for plain input and Swarm. Each prompt starts fresh. |
 | `/width 2` | Set the concurrency ceiling (1–8). |
 | `/goal TEXT` | Set the local objective shown in the sidebar. |
@@ -41,7 +41,9 @@ The terminal starts with provider `flash`, Swarm off and width 2. Plain input go
 | `/agents`, `/groups`, `/usage`, `/panel` | Open a sidebar tab or toggle the sidebar. |
 | `/new`, `/quit` | Start a clean session or exit. |
 
-Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay local and appear in the sidebar. Activity badges count starting and running calls. A reused answer spends no extra call. Groups show only current activity. Job history, usage and drafts are in process memory. No session is restored from a global log.
+Route consultations by difficulty, not size: Codex is the default for heavy technical work; `/consult --provider claude` is for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price provider calls; check current billing and keep briefs compact. See [headless consultation](CONSULTATION.md).
+
+Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay local and appear in the sidebar only when each part is 1–28 UTF-16 units; malformed `[.../...]` labels are rejected and other bracket text is sent as prompt text. Plan JSON `name` and `group` fields allow up to 64 UTF-16 units. Activity badges count running calls. A reused answer spends no extra call. Groups show only current activity. Job history, usage and drafts are in process memory. No session is restored from a global log.
 
 ### Demo plans
 
@@ -77,8 +79,8 @@ Input is a JSON object with one field, `questions`; any other top-level field is
 | `prompt` | yes | Non-empty string, at most 32,768 UTF-16 units. |
 | `dependsOn` | no | Array of unique prerequisite IDs. Missing or cyclic prerequisites are rejected before any call. |
 | `expect` | no | Non-empty expected text, compared after trimming. |
-| `revision` | no | String up to 256 characters. A cache key; it never retrieves evidence by itself. |
-| `name`, `group` | no | Labels up to 64 characters, without control or bidi characters. |
+| `revision` | no | String up to 256 UTF-16 units. A cache key; it never retrieves evidence by itself. |
+| `name`, `group` | no | Labels up to 64 UTF-16 units, without control or bidi characters. |
 | `optional` | no | Boolean. Optional branches run only with spare concurrency and budget; required work is admitted first. A required row may not depend on an optional prerequisite. |
 
 Unknown row fields are rejected. The rendered prompt plus its prerequisite replies must stay within 65,536 characters; longer combined input fails that row.
@@ -87,7 +89,7 @@ Unknown row fields are rejected. The rendered prompt plus its prerequisite repli
 
 The scheduler checks the graph before dispatch. Independent required questions fill open slots immediately; optional branches use spare slots without reserving calls needed by unstarted required work. Exact matches of the rendered prompt and revision share one result within the batch, including in-flight work; each consumer evaluates its own `expect` check. Supply the relevant evidence in the prompt and change its revision when it changes.
 
-Failure blocks descendants while unrelated work continues. When all required rows settle, pending and running optional branches are cancelled so a slow comparison cannot delay the required decision. A worker that ignores its abort signal cannot hold the batch past the deadline; late results are ignored. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call. MEDJED never adds votes, retries or selection calls. A CLI can retry internally.
+Failure blocks descendants while unrelated work continues. When all required rows settle, pending and running optional branches are cancelled so they do not hold up the final decision once required work has settled. A running optional branch can still occupy a slot when required work becomes ready, so it can delay that work until the slot frees. The scheduler aborts at the deadline and ignores late results; synchronously blocked workers can delay when enforcement runs. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. CLI commands accept `--concurrency`, `--max-calls` and `--timeout`; the terminal UI exposes only `/width` for concurrency. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call. MEDJED never adds votes, retries or selection calls. A CLI can retry internally.
 
 ## Results and exit codes
 
@@ -100,13 +102,13 @@ Failure blocks descendants while unrelated work continues. When all required row
 | `usage` | Counters described below. |
 | `results` | Rows in plan order. |
 
-The CLI adds `provider`; the demo also returns `plan` (`mode`, `width`, `estimateMs`). Row fields are `id`, `ok`, `status` (`completed`, `failed`, `skipped` or `cancelled`), `complete`, `verified`, `report` (reply text, when any), `truncated`, `error` (for failed rows) and optional `name`, `group`, `reusedFrom` and `optional` (true on optional branches).
+The CLI adds `provider`; the demo also returns `plan` (`mode`, `width`, `estimateMs`). Row fields are `id`, `ok`, `status` (`completed`, `failed`, `skipped` or `cancelled`), `complete`, `verified`, `report` (reply text, when any), `truncated`, `error` (for failed, skipped or cancelled rows) and optional `name`, `group`, `reusedFrom` and `optional` (true on optional branches).
 
-Row-level `verified` is `null` without an `expect` check, `true` or `false` with one, and `false` for rows that never produced an answer (failed, skipped or cancelled). A truncated unchecked row reports `verified: null`. A batch needs every row checked and passing.
+Row-level `verified` is `null` without an `expect` check, `true` or `false` with one, and `false` for rows that never produced an answer (failed, skipped or cancelled). A truncated unchecked row reports `verified: null`. A batch needs every required row checked and passing.
 
 | `usage` field | Meaning |
 | --- | --- |
-| `calls` | Unique dispatches, including failures with reported usage. A reused answer spends no call. |
+| `calls` | Unique dispatches, including failed calls. A reused answer spends no call. |
 | `reused` | Rows served by an exact cache match within the batch. |
 | `peak` | Observed peak concurrency. |
 | `input`, `output` | Reported input and output tokens. |
@@ -126,7 +128,7 @@ Optional Codex consultation requires a separately installed, signed-in Codex CLI
 
 ## Accounting
 
-The CLI counts each unique dispatch once including failures with reported usage. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). Peak windows are 09:00–12:00 and 14:00–18:00 on Beijing weekdays, excluding the State Council holiday periods for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm). Weekends stay off-peak even on make-up workdays. Other years use the weekday schedule only.
+The CLI counts each unique dispatch once including failed calls. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). Peak windows are 09:00–12:00 and 14:00–18:00 on Beijing weekdays, excluding the State Council holiday periods for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm). Weekends stay off-peak even on make-up workdays. Other years use the weekday schedule only.
 
 Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data, Codex charges and Claude charges stay unpriced. The offline demo makes zero provider calls.
 
