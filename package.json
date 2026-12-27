@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "verify:public-surface": "node scripts/verify-public-surface.ts",
+    "test": "node scripts/verify-public-surface.ts && node --test \"test/**/*.test.ts\"",
     "study": "node bench/summary.ts",
     "bench": "node bench/run.ts"
   },

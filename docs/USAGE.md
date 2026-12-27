@@ -132,12 +132,13 @@ Estimates may differ from provider billing at boundaries. The estimated subtotal
 
 ## Release checks and CI
 
-The npm lockfile pins only development tooling: TypeScript 7.0.2 and the Node.js type definitions with their packages. There are no runtime dependencies. [CI](../.github/workflows/pages.yml) verifies the OSV-Scanner binary digest and scans the repository including pinned GitHub Actions before installing development dependencies with `npm ci --ignore-scripts`, running `npm run typecheck`, and then running the tests and experiment; it deploys the static site afterwards. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
+The npm lockfile pins only development tooling: TypeScript 7.0.2 and the Node.js type definitions with their packages. There are no runtime dependencies. [CI](../.github/workflows/pages.yml) verifies the public source and package surface, checks the OSV-Scanner binary digest and scans the repository including pinned GitHub Actions before installing development dependencies with `npm ci --ignore-scripts`, running `npm run typecheck`, and then running the tests and experiment; it deploys the static site afterwards. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
 
 Local reproduction:
 
 ```sh
 npm run typecheck
+npm run verify:public-surface
 node --test "test/**/*.test.ts"
 node bench/summary.ts web/data/*.json
 node bench/run.ts --quick
