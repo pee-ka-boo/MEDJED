@@ -8,27 +8,72 @@
 <h1 align="center">MEDJED</h1>
 
 <p align="center"><strong>Split work when it helps. Check it before it counts.</strong><br>
-A terminal harness for running dependent model calls with explicit limits and acceptance checks.</p>
+A terminal orchestrator for Swarm workflows, with Codex and Claude on call for a second opinion.</p>
 
 <p align="center">
   <a href="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml"><img src="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml/badge.svg?branch=main" alt="Verify and publish"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22.18%2B-3c873a" alt="Node.js 22.18+"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/TypeScript-7.0.2-3178c6" alt="TypeScript 7.0.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-7a2e1f" alt="AGPL-3.0-or-later"></a>
-  <a href="docs/RESEARCH.md"><img src="https://img.shields.io/badge/study-840_offline_batches-bf9e5c" alt="Study: 840 offline batches"></a>
 </p>
 
-<p align="center"><a href="https://pee-ka-boo.github.io/MEDJED/#study">Study</a> · <a href="docs/USAGE.md">Usage and CLI reference</a> · <a href="examples/review.json">Example plan</a> · <a href="docs/REFERENCES.md">Attribution</a></p>
+<p align="center"><a href="#how-swarm-works">How it works</a> · <a href="#consultation">Consultation</a> · <a href="#quick-start">Quick start</a> · <a href="#study">Study</a> · <a href="docs/USAGE.md">Usage and CLI reference</a></p>
 
 ## Why MEDJED
 
-A release note needs a correct test count and a clear description of the change. Those can be prepared separately, but the final edit needs both. MEDJED makes that dependency explicit. If the count fails its check, the final edit is never sent.
+MEDJED orchestrates caller-defined dependency plans across concurrent Swarm workers. You decide how to split the work and what counts as acceptable; MEDJED validates the graph, controls execution, checks evidence and reports usage. When a second opinion could change a decision, Codex or Claude Code joins through an optional read-only, English-only consultation. The caller owns task definition, evidence review and final delivery.
+
+## How Swarm works
 
 ```mermaid
 flowchart LR
-  A["sum<br/>must equal 5"] --> C["release<br/>combine both"]
-  B["note<br/>draft one line"] --> C
+  P["<b>1 · Plan</b><br/>questions, dependencies,<br/>expected answers"]
+  subgraph B["Your limits: concurrency · calls · deadline"]
+    direction LR
+    R1["<b>2 · Run</b><br/>required work"]
+    R2["<b>2 · Run</b><br/>required work"]
+    O["Optional work<br/>spare capacity only"]
+    C{"<b>3 · Check</b>"}
+    F["<b>4 · Combine</b><br/>needs both inputs"]
+    S["Skipped<br/>never sent"]
+  end
+  D["<b>5 · Decide</b><br/>you sign off"]
+  P --> R1 & R2
+  P -.-> O
+  R1 & R2 --> C
+  C -->|pass| F --> D
+  C -->|fail| S
+  O -.-> D
+  classDef base fill:#fbfaf7,stroke:#b08d4f,color:#171614
+  classDef key fill:#7a2e1d,stroke:#7a2e1d,color:#ffffff
+  classDef quiet fill:#f3f0e9,stroke:#7a766e,color:#5d5a54,stroke-dasharray:4 3
+  class P,R1,R2,F,D base
+  class C key
+  class O,S quiet
 ```
+
+Solid lines are required work. Dashed lines are optional and never hold up the required decision. A reply without an expected answer can continue, but stays marked unverified.
+
+- **Orders dependent work.** Missing or cyclic prerequisites are rejected before any call. A failed prerequisite skips its dependents while unrelated work continues.
+- **Keeps optional work optional.** Required tasks fill open slots first; optional branches use spare capacity without reserving required calls, and are cancelled when required work settles.
+- **Enforces hard limits.** Concurrency 1–8, call budget 1–32 and a deadline; a worker that ignores abort cannot hold the batch past that deadline.
+- **Reuses exact repeats.** Identical prompts with the same revision share one answer within a batch, including in-flight work; each consumer applies its own check and reuse spends no call.
+- **Separates finished from checked.** `complete` means a full reply arrived. `verified` means it matched your expected text. Required rows decide batch `ok`, `complete` and `verified`.
+- **Accounts for calls.** Calls, reuse, peak concurrency, tokens and priced/unpriced/unknown coverage stay visible; missing usage is never counted as zero.
+
+A concrete two-branch release-note plan is in [`examples/review.json`](examples/review.json).
+
+## Consultation
+
+One question, one reviewer, your decision.
+
+| | Codex · default | Claude · by choice |
+| --- | --- | --- |
+| **Ask about** | Code, architecture, debugging, test strategy | Visual direction, frontend, positioning, business planning |
+| **When** | First stop for any technical question | When design or business judgment is worth the higher cost |
+| **Command** | `/consult QUESTION` | `/consult --provider claude QUESTION` |
+
+Consultation is text-only and in English. OpenCode remains available as an optional adapter. You choose the reviewer; MEDJED never switches providers for you or routes by topic.
 
 ## Quick start
 
@@ -40,17 +85,9 @@ cd MEDJED
 node src/cli.ts
 ```
 
-MEDJED is written in strict TypeScript and runs directly on Node.js 22.18+ through native type stripping, so the demo and CLI need no build step or install. For development, `npm install` installs the pinned TypeScript 7.0.2 compiler and Node.js types (the only development dependencies; there are no runtime dependencies), and `npm run typecheck` checks the project.
+The project is written in strict TypeScript and runs directly on Node.js 22.18+ through native type stripping, with no build step or runtime dependencies.
 
 Type `/demo 0`, then `/demo 80`. The first bundles four quick reads into one call. The second adds a simulated 80 ms wait per document and runs the reads in parallel; `/width 4` matches the benchmark's four workers. Ctrl+A shows recent jobs.
-
-## What it does
-
-- **Orders dependent work.** Missing or circular prerequisites are rejected before any call.
-- **Stops failures from spreading.** Dependents are skipped while unrelated work continues.
-- **Limits each batch.** Set concurrency, total calls and a deadline.
-- **Reuses exact repeats.** Identical prompts with the same revision share one call within a batch.
-- **Separates finished from checked.** `complete` means a full reply arrived. `verified` means it matched your expected text; it is `null` without a check and `false` when no answer arrived.
 
 ## Study
 
@@ -63,24 +100,23 @@ Type `/demo 0`, then `/demo 80`. The first bundles four quick reads into one cal
 
 Simulated workers on one small task: results measure coordination overhead, not model quality or production speed. An earlier implementation showed the same pattern; the two studies cover [840 offline batches](docs/RESEARCH.md) with raw data in [`web/data/`](web/data). Reproduce with `node bench/summary.ts web/data/*.json` and `node bench/run.ts --quick`.
 
-## Live providers
-
-Plain text, `ask` and `swarm` default to **DeepSeek Flash** (`DEEPSEEK_API_KEY`). For [English-only consultation](docs/CONSULTATION.md), `/consult` defaults to Codex. Use `/consult --provider claude` or `/consult --provider opencode` to select a different CLI for one question. Live calls send your prompt and any prerequisite replies to the selected provider and may cost money. Nothing is sent at startup, and MEDJED never switches providers automatically.
-
 ## Limits
 
 - Checks are exact text matches after trimming. Prose still needs a reader.
-- You choose how to split live work. MEDJED does not find the best split.
+- Optional branches are best-effort; only required rows decide the batch result.
+- You choose how to split live work and set concurrency; MEDJED does not find the best split or auto-tune width.
 - MEDJED keeps session history in memory and does not retry. Provider CLIs can retry requests internally.
+- Live calls send your prompt and any prerequisite replies to the selected provider and may cost money. Nothing is sent at startup.
 
 ## Architecture and docs
 
 - [Usage and CLI reference](docs/USAGE.md): commands, plan schema, result fields, exit codes, limits, pricing and CI.
+- [Consultation contract](docs/CONSULTATION.md): English-only headless adapters and provider limits.
 - [Study and methods](docs/RESEARCH.md) and [references](docs/REFERENCES.md).
 - Source map: `src/cli.ts` (CLI), `src/swarm.ts` (scheduler), `src/types.ts` (shared types), `src/ui/` (terminal), `src/` adapters and demo, `bench/` (runner), `web/` (site and data), `test/`.
 
 ## Contributing and license
 
-Issues and pull requests welcome. Run `npm test` (or `node --test "test/**/*.test.ts"`) before submitting; for timing claims, include raw output from `bench/run.ts`.
+Issues and pull requests welcome. Run `npm install` once to install the pinned TypeScript 7.0.2 compiler and Node.js types (the only development dependencies), then `npm run typecheck` and `npm test`. For timing claims, include raw output from `bench/run.ts`.
 
 Copyright (c) 2026 the medjed contributors. [AGPL-3.0-or-later](LICENSE) with the notice term in [NOTICE](NOTICE). The adapted terminal layout retains its [upstream MIT notice](licenses/dsh-TUI.txt).

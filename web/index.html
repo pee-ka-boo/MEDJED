@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>MEDJED — A terminal harness for Swarm</title>
-  <meta name="description" content="When does parallel work pay off? Try MEDJED Swarm in the terminal and explore two offline studies of scheduling, duplicated work and verification.">
+  <title>MEDJED — A terminal orchestrator for Swarm, Codex and Claude</title>
+  <meta name="description" content="Orchestrate dependency-aware Swarm plans with explicit budgets and acceptance checks, and bring in read-only Codex or Claude consultation when a second opinion helps.">
   <link rel="canonical" href="https://pee-ka-boo.github.io/MEDJED/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pee-ka-boo.github.io/MEDJED/">
-  <meta property="og:title" content="MEDJED Swarm — When does parallel work pay off?">
-  <meta property="og:description" content="Four documents. Five execution plans. Explore the timings, check the evidence and run the experiment locally.">
+  <meta property="og:title" content="MEDJED — Orchestrate Swarm work with Codex and Claude">
+  <meta property="og:description" content="Plan dependencies, run bounded Swarm workers, check evidence and keep final delivery with the caller. Explore the 840-batch offline study.">
   <meta property="og:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -32,9 +32,9 @@
         <span class="brand-word">MEDJED</span>
       </a>
       <nav class="site-nav" aria-label="Main">
+        <a href="#design">How it works</a>
         <a href="#study">Swarm study</a>
         <a href="#terminal">Terminal</a>
-        <a href="#design">Design</a>
         <a href="#research">Research</a>
       </nav>
       <a class="nav-cta" href="https://github.com/pee-ka-boo/MEDJED">GitHub ↗</a>
@@ -44,15 +44,15 @@
     <section class="hero" aria-labelledby="title">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Open-source terminal harness</p>
+          <p class="eyebrow">Open-source terminal orchestrator</p>
           <h1 id="title">MEDJED</h1>
-          <p class="tagline">Swarm begins with a decision.</p>
-          <p class="lede">Should one agent read four documents, or four agents read one each? Choose how to split the work, cap what runs at once, and check every answer before one owner signs off.</p>
+          <p class="tagline">Split work when it helps. Check it before it counts.</p>
+          <p class="lede">Run dependent model calls as one Swarm, within limits you set. If a check fails, the work that depends on it stops. For a second opinion, ask Codex about code or Claude about design and business.</p>
           <div class="actions">
-            <a class="button primary" href="#study">Explore the experiment ↓</a>
-            <a class="button secondary" href="#terminal">Run it locally</a>
+            <a class="button primary" href="#design">See how Swarm works ↓</a>
+            <a class="button secondary" href="#terminal">Run the offline demo</a>
           </div>
-          <p class="chips-line">Linux · Node.js 22.18+ · AGPL-3.0-or-later</p>
+          <p class="chips-line"><span>No account needed for the demo</span> · <span>Linux</span> · <span>Node.js 22.18+</span> · <span>TypeScript</span> · <span>AGPL-3.0-or-later</span></p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <picture>
@@ -65,16 +65,75 @@
 
     <div class="stats">
       <div class="wrap stats-grid">
-        <div class="stat"><strong>840</strong><span>batches across two implementations</span></div>
-        <div class="stat"><strong>48.4–50.9%</strong><span>less time than one bundle, 80 ms waits <small>Original study</small></span></div>
-        <div class="stat"><strong>7.3–10.8%</strong><span>more time than one bundle, no waits <small>Original study</small></span></div>
+        <div class="stat"><strong>Plan</strong><span>Dependencies made explicit</span></div>
+        <div class="stat"><strong>Check</strong><span>Failed checks stop dependent work</span></div>
+        <div class="stat"><strong>Consult</strong><span>Codex for code, Claude for design and business</span></div>
       </div>
     </div>
 
-    <section class="section" id="study" aria-labelledby="study-title">
+    <section class="section" id="design" aria-labelledby="design-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">01 &nbsp; / &nbsp; Swarm study</p>
+          <p class="eyebrow">01 &nbsp; / &nbsp; How it works</p>
+          <h2 id="design-title">Many workers. One final decision.</h2>
+          <p class="section-lede">A release note needs a correct test count and a clear description. Prepare them separately, check the count, then combine them. If the count is wrong, the final edit is never sent.</p>
+        </div>
+        <div class="arch" aria-label="Swarm architecture: plan, bounded run, check, combine and decide">
+          <div class="arch-limits">
+            <span class="arch-limits-label">Your limits · concurrency · call budget · deadline</span>
+            <div class="arch-stages">
+              <div class="arch-stage">
+                <small>1 · Plan</small>
+                <div class="arch-node"><strong>Release note</strong><span>needs count + change</span></div>
+              </div>
+              <div class="arch-stage grow">
+                <small>2 · Run</small>
+                <div class="arch-workers">
+                  <div class="arch-node"><strong>Count the tests</strong><span>expected: exactly 5</span></div>
+                  <div class="arch-node"><strong>Draft the change</strong><span>one-line menu edit</span></div>
+                  <div class="arch-node dotted"><strong>Optional comparison</strong><span>spare capacity only</span></div>
+                </div>
+              </div>
+              <div class="arch-stage">
+                <small>3 · Check</small>
+                <div class="arch-node check"><strong>Must be 5</strong><span>pass / fail</span></div>
+              </div>
+              <div class="arch-stage">
+                <small>4 · Combine</small>
+                <div class="arch-node"><strong>Final note</strong><span>needs both inputs</span></div>
+              </div>
+              <div class="arch-stage">
+                <small>5 · Decide</small>
+                <div class="arch-node"><strong>You sign off</strong><span>caller owns delivery</span></div>
+              </div>
+            </div>
+            <p class="arch-skip">If the count fails → <strong>Final note skipped</strong>; optional branches never hold up the required decision.</p>
+          </div>
+          <div class="consult-block">
+            <div class="section-head compact">
+              <p class="eyebrow">Second opinion · outside the Swarm</p>
+              <h3>Need a second opinion?</h3>
+            </div>
+            <div class="consult-grid">
+              <article class="consult-card codex"><h3>Codex · default</h3><p>Start here for code. Ask about architecture, debugging or test strategy. <code>/consult QUESTION</code></p></article>
+              <article class="consult-card claude"><h3>Claude · by choice</h3><p>Bring in Claude for visual direction, frontend critique or business planning. It costs more, so save it for questions that need that judgment. <code>/consult --provider claude QUESTION</code></p></article>
+            </div>
+            <p class="section-note">Consultation is text-only and in English; you choose the reviewer and keep the final decision.</p>
+          </div>
+        </div>
+        <div class="card-grid">
+          <article class="card"><h3>Keep shared context together</h3><p>If every step needs the same background, use one worker. Split only what can stand alone. Set concurrency, call budget and a deadline for the batch.</p></article>
+          <article class="card"><h3>Let optional work stay optional</h3><p>Extra comparisons use spare capacity and are cancelled once required work settles. Exact requests with the same revision share one answer; reuse spends no call.</p></article>
+          <article class="card"><h3>Know what was checked</h3><p><strong>Complete</strong> means a full reply arrived. <strong>Verified</strong> means it matched the answer you expected. A failed prerequisite blocks its dependents.</p></article>
+        </div>
+        <p class="section-note"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/examples/review.json">Read the release note plan →</a></p>
+      </div>
+    </section>
+
+    <section class="section alt" id="study" aria-labelledby="study-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">02 &nbsp; / &nbsp; Swarm study</p>
           <h2 id="study-title">When does parallel work pay off?</h2>
           <p class="section-lede">A simulated worker reads a color from each of four documents. Every plan must return the same four facts. Switch off the 80 ms wait per document to see what the extra processes cost.</p>
         </div>
@@ -146,10 +205,10 @@
       </div>
     </section>
 
-    <section class="section alt" id="terminal" aria-labelledby="terminal-title">
+    <section class="section" id="terminal" aria-labelledby="terminal-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">02 &nbsp; / &nbsp; In the terminal</p>
+          <p class="eyebrow">03 &nbsp; / &nbsp; In the terminal</p>
           <h2 id="terminal-title">Try the four-document task.</h2>
           <p class="section-lede">Use Node.js 22.18 or later on Linux. The demo and benchmark work offline after cloning, with no provider sign-in or package installation. The source is strict TypeScript 7.0.2 and runs through Node.js native type stripping, so no build step is needed; for development, <code>npm install</code> followed by <code>npm run typecheck</code> checks the types.</p>
         </div>
@@ -179,38 +238,10 @@ node bench/run.ts &gt; run.json</code></pre>
           </div>
           <div>
             <h3>Ask for a second opinion</h3>
-            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one question in English, <code>/consult</code> uses Codex. Select Claude Code or OpenCode with <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/CONSULTATION.md">the provider option</a>.</p>
+            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one English question, <code>/consult</code> defaults to Codex for code and technical advice; <code>/consult --provider claude</code> selects Claude for visual, frontend and business-planning questions (Claude costs more). OpenCode remains optional.</p>
             <p>Provider calls send your text outside the terminal and may incur charges. Read the <a href="https://github.com/pee-ka-boo/MEDJED#readme">setup guide</a> before using live models.</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="design" aria-labelledby="design-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">03 &nbsp; / &nbsp; Swarm design</p>
-          <h2 id="design-title">One owner for the final answer.</h2>
-          <p class="section-lede">Imagine preparing a release note. One worker checks the test count while another drafts the menu change. The editor needs both. A plan makes that dependency explicit.</p>
-        </div>
-        <div class="flow" aria-label="Example release note plan">
-          <div class="flow-node"><span>Define the check</span><small>7 tests added, 2 retired</small></div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-branches">
-            <div class="flow-node accent"><span>Check the net increase</span><small>Expect exactly 5</small></div>
-            <div class="flow-node accent"><span>Draft the menu change</span><small>Keep it to one line</small></div>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-node"><span>Combine the results</span><small>Requires both inputs</small></div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-node"><span>Review the note</span><small>One editor signs off</small></div>
-        </div>
-        <div class="card-grid">
-          <article class="card"><h3>Keep shared context together</h3><p>Give one brief to one agent when each step depends on the last. Mark independent questions explicitly. Set a concurrency limit, a call budget and a deadline for the batch.</p></article>
-          <article class="card"><h3>Count new evidence</h3><p>MEDJED reuses identical requests within a batch. Change the revision to signal fresh evidence. The repeat experiment deliberately bypasses reuse to measure the cost of asking twice.</p></article>
-          <article class="card"><h3>Check before combining</h3><p>A failed prerequisite blocks its dependents. A complete reply without an acceptance check stays unverified. Use an exact check for the number and editorial judgment for the prose.</p></article>
-        </div>
-        <p class="section-note"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/examples/review.json">Read the release note plan →</a></p>
       </div>
     </section>
 
@@ -256,6 +287,7 @@ node bench/run.ts &gt; run.json</code></pre>
         </div>
       </div>
       <nav aria-label="Footer">
+        <a href="#design">How it works</a>
         <a href="#study">Swarm study</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/NOTICE">Notice</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/LICENSE">AGPL-3.0-or-later</a>

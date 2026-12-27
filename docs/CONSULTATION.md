@@ -2,6 +2,10 @@
 
 Use one reviewer for a specific uncertainty. Give it only the evidence it needs. Keep the final decision with the caller. For two independent facts, use two questions and an explicit call budget. A reviewer is optional. It cannot certify its own answer.
 
+## Provider roles
+
+Codex is the default and is intended for code, architecture, debugging and test-strategy questions. Claude Code is selected explicitly for visual direction, frontend critique, positioning and business-planning questions; its billing rates are higher, so keep code questions on Codex unless you deliberately choose another provider. OpenCode remains an optional adapter. MEDJED never routes by topic or switches providers automatically.
+
 ## Choose one provider
 
 ```sh

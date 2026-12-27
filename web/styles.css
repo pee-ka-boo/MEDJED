@@ -216,6 +216,7 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
   .button.primary, .button.primary:hover { color: #141210; }
 }
 .chips-line { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
+.chips-line span { white-space: nowrap; }
 .hero-art { display: flex; justify-content: flex-end; }
 .hero-art picture { display: block; margin-right: calc(var(--mark-h) * -0.0375); }
 .hero-mark {
@@ -514,12 +515,80 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
 .site-footer nav a:hover { color: var(--ink); }
 
 /* Responsive */
+
+/* Architecture
+   01 Plan -> 02 Run -> 03 Check (solid red) -> 04 Combine -> 05 Decide.
+   Optional work is quiet/dashed; consultation sits outside the Swarm frame. */
+.arch { margin-bottom: var(--space-4); }
+.arch-limits {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--rule));
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 0.95rem 1rem 0.85rem;
+}
+.arch-limits-label {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.arch-stages { display: flex; align-items: stretch; gap: 0.6rem; }
+.arch-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.arch-stage.grow { flex: 1.55; }
+.arch-stage > small {
+  color: var(--faint);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.arch-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  text-align: center;
+}
+.arch-node strong { display: block; font-size: var(--fs-meta); }
+.arch-node span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: var(--fs-label); }
+.arch-node.check { background: var(--accent); border-color: var(--accent); color: #fff; }
+.arch-node.check span { color: color-mix(in srgb, #fff 82%, transparent); }
+.arch-node.dotted { border-style: dashed; background: transparent; color: var(--muted); }
+.arch-workers { flex: 1; display: grid; gap: 0.4rem; }
+.arch-skip { margin: 0.7rem 0 0; color: var(--muted); font-size: var(--fs-meta); }
+.arch-skip strong { color: var(--ink); }
+.consult-block { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.section-head.compact { margin-bottom: var(--space-2); }
+.section-head.compact h3 { margin: 0; font-size: var(--fs-h3); letter-spacing: -0.015em; }
+.consult-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.consult-card { border-top: 2px solid var(--rule); padding-top: 0.7rem; }
+.consult-card.codex { border-top-color: var(--gold); }
+.consult-card.claude { border-top-color: var(--accent); }
+.consult-card h3 { margin: 0 0 0.35rem; font-size: var(--fs-h3); line-height: 1.25; }
+.consult-card p { margin: 0; color: var(--muted); }
+.consult-card code { font-size: 0.85em; }
+@media (prefers-color-scheme: dark) {
+  .arch-node.check { color: #141210; }
+  .arch-node.check span { color: color-mix(in srgb, #141210 78%, transparent); }
+}
+
 @media (max-width: 960px) {
   .plot { grid-template-columns: 1fr; gap: var(--space-2); }
   .flow { gap: 0.5rem; }
   .flow-node { padding: 0.75rem; }
   .site-nav { gap: 0.25rem 1rem; }
   .card-grid { grid-template-columns: 1fr; }
+  .arch-stages { flex-wrap: wrap; }
+  .arch-stage { flex: 1 1 30%; }
+  .arch-stage.grow { flex: 1 1 40%; }
 }
 
 @media (max-width: 900px) {
@@ -551,6 +620,10 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
   .site-nav a { white-space: nowrap; }
   .pair { grid-template-columns: 1fr; gap: var(--space-4); }
   .flow { flex-direction: column; align-items: stretch; }
+  .arch-stages { flex-direction: column; }
+  .arch-stage, .arch-stage.grow { flex: 1 1 auto; }
+  .arch-node { text-align: left; }
+  .consult-grid { grid-template-columns: 1fr; }
   .flow-arrow { transform: rotate(90deg); align-self: center; }
   .flow-node { text-align: left; }
   .hero h1 { font-size: clamp(2rem, 13vw, 4rem); }
