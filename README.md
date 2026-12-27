@@ -19,10 +19,6 @@ A terminal harness for running dependent model calls with explicit limits and ac
 
 <p align="center"><a href="https://pee-ka-boo.github.io/MEDJED/#study">Study</a> · <a href="docs/USAGE.md">Usage and CLI reference</a> · <a href="examples/review.json">Example plan</a> · <a href="docs/REFERENCES.md">Attribution</a></p>
 
-<p align="center">
-  <img src="docs/terminal.png" width="840" alt="MEDJED terminal after /width 4, /demo 0 and /demo 80, with Ctrl+A job list">
-</p>
-
 ## Why MEDJED
 
 A release note needs a correct test count and a clear description of the change. Those can be prepared separately, but the final edit needs both. MEDJED makes that dependency explicit. If the count fails its check, the final edit is never sent.
