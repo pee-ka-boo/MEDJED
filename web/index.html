@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>MEDJED — A terminal orchestrator for Swarm, Codex and Claude</title>
-  <meta name="description" content="Orchestrate dependency-aware Swarm plans with explicit budgets and acceptance checks, and bring in read-only Codex or Claude consultation when a second opinion helps.">
+  <title>MEDJED — Swarm and Super-agent orchestration in the terminal</title>
+  <meta name="description" content="Orchestrate dependency-aware Swarm plans with explicit budgets and checks, apply Super-agent design principles, and bring in read-only Codex or Claude consultation when a second opinion helps.">
   <link rel="canonical" href="https://pee-ka-boo.github.io/MEDJED/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pee-ka-boo.github.io/MEDJED/">
-  <meta property="og:title" content="MEDJED — Orchestrate Swarm work with Codex and Claude">
-  <meta property="og:description" content="Plan dependencies, run bounded Swarm workers, check evidence and keep final delivery with the caller. Bring in read-only Codex or Claude consultation when a second opinion helps.">
+  <meta property="og:title" content="MEDJED — Swarm and Super-agent orchestration in the terminal">
+  <meta property="og:description" content="Plan dependencies, run bounded Swarm workers, check evidence and keep final delivery with the caller. Built on Super-agent design principles, with read-only Codex or Claude consultation when a second opinion helps.">
   <meta property="og:image" content="https://pee-ka-boo.github.io/MEDJED/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,6 +33,7 @@
       </a>
       <nav class="site-nav" aria-label="Main">
         <a href="#design">How it works</a>
+        <a href="#foundations">Foundations</a>
         <a href="#study">Swarm study</a>
         <a href="#terminal">Terminal</a>
         <a href="#research">Research</a>
@@ -47,7 +48,7 @@
           <p class="eyebrow">Open-source terminal orchestrator</p>
           <h1 id="title">MEDJED</h1>
           <p class="tagline">Split work when it helps. Check it before it counts.</p>
-          <p class="lede">Run dependent model calls as one Swarm, within limits you set. If a check fails, the work that depends on it stops. For a second opinion, ask Codex about code or Claude about design and business.</p>
+          <p class="lede">Run dependent model calls as one Swarm, within limits you set. If a check fails, the work that depends on it stops. Built on Super-agent design principles, with Codex and Claude on call for a second opinion.</p>
           <div class="actions">
             <a class="button primary" href="#design">See how Swarm works ↓</a>
             <a class="button secondary" href="#terminal">Run the offline demo</a>
@@ -65,8 +66,8 @@
 
     <div class="stats">
       <div class="wrap stats-grid">
-        <div class="stat"><strong>Plan</strong><span>Dependencies made explicit</span></div>
-        <div class="stat"><strong>Check</strong><span>Failed checks stop dependent work</span></div>
+        <div class="stat"><strong>Swarm</strong><span>Dependency-aware execution within limits</span></div>
+        <div class="stat"><strong>Super-agent</strong><span>Explicit delegation, evidence before sign-off</span></div>
         <div class="stat"><strong>Consult</strong><span>Codex for code, Claude for design and business</span></div>
       </div>
     </div>
@@ -130,10 +131,41 @@
       </div>
     </section>
 
-    <section class="section alt" id="study" aria-labelledby="study-title">
+    <section class="section alt" id="foundations" aria-labelledby="foundations-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">02 &nbsp; / &nbsp; Swarm study</p>
+          <p class="eyebrow">02 &nbsp; / &nbsp; Super-agent foundations</p>
+          <h2 id="foundations-title">Super-agent design, made inspectable.</h2>
+          <p class="section-lede">MEDJED brings the Super-agent design pattern to the terminal. The DeepSeek Harness team's design article and research prototype describe explicit work, separated coordination and execution, evidence-backed reporting and attention-minimal supervision. Alongside agent-loop and orchestration practice from Anthropic, Google and OpenAI, these ideas shape what MEDJED builds — and what it leaves out.</p>
+        </div>
+        <div class="pillars">
+          <article class="pillar">
+            <p class="eyebrow">Product pillar</p>
+            <h3>Swarm execution</h3>
+            <p>Dependency-aware plans, hard budgets and checks before results count.</p>
+            <a href="#design">See how Swarm works ↓</a>
+          </article>
+          <article class="pillar">
+            <p class="eyebrow">Research foundation</p>
+            <h3>Super-agent design</h3>
+            <p>Explicit delegation, verifiable outcomes and human sign-off.</p>
+            <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">Read the research prototype ↗</a>
+          </article>
+        </div>
+        <div class="card-grid foundation-cards">
+          <article class="card"><h3>Verifiable outcomes</h3><p>Expected answers separate <strong>complete</strong> from <strong>verified</strong>; a failed check stops dependent work. Informed by DeepSeek-R1, Prover-V2 and Math-V2's verifiable outcomes, and Anthropic's evaluator–optimizer pattern.</p></article>
+          <article class="card"><h3>Bounded loops</h3><p>Every batch has finite calls and a hard deadline; optional branches never hold up the required result. Informed by Anthropic agent-loop practice, Google's co-scientist and scaling-agent systems findings, DeepSeek effort tiers and OpenAI Agents SDK runner controls.</p></article>
+          <article class="card"><h3>Human authority</h3><p>Codex and Claude are read-only consultants; the caller keeps the plan and the final decision. Informed by the Super-agent attention principle, OpenAI handoffs and guardrails, and Anthropic's advisor practice.</p></article>
+        </div>
+        <p class="section-note">Research references: DeepSeek Harness Team, <em>Exploring Super-agent Design: Towards a More Autonomous Agent System</em> (2026) and <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">dsh-superagent-prototype</a>; DeepSeek-R1, DeepSeek-Prover-V2, DeepSeekMath-V2 and DeepSeek-V4.1-Flash; Google AI co-scientist, scaling-agent-systems study and Co-RedTeam; Anthropic, <em>Building effective agents</em> and <em>How we built our multi-agent research system</em>; OpenAI Agents SDK, practical guide and <em>Unrolling the Codex agent loop</em>. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">annotated references ↗</a>.</p>
+        <p class="section-note">MEDJED is independent and not affiliated with or endorsed by DeepSeek, Google, Anthropic or OpenAI. These sources are design references, not validation; MEDJED's own tests and results are the evidence for its behaviour.</p>
+      </div>
+    </section>
+
+    <section class="section" id="study" aria-labelledby="study-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">03 &nbsp; / &nbsp; Swarm study</p>
           <h2 id="study-title">When does parallel work pay off?</h2>
           <p class="section-lede">An offline scheduling study: a simulated worker reads a color from each of four documents. Every plan must return the same four facts. Switch off the 80 ms wait per document to see what the extra processes cost.</p>
         </div>
@@ -205,10 +237,10 @@
       </div>
     </section>
 
-    <section class="section" id="terminal" aria-labelledby="terminal-title">
+    <section class="section alt" id="terminal" aria-labelledby="terminal-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">03 &nbsp; / &nbsp; In the terminal</p>
+          <p class="eyebrow">04 &nbsp; / &nbsp; In the terminal</p>
           <h2 id="terminal-title">Try the four-document task.</h2>
           <p class="section-lede">Use Node.js 22.18 or later on Linux. The demo and benchmark work offline after cloning, with no provider sign-in or package installation. The source is strict TypeScript 7.0.2 and runs through Node.js native type stripping, so no build step is needed; for development, <code>npm install</code> followed by <code>npm run typecheck</code> checks the types.</p>
         </div>
@@ -245,10 +277,10 @@ node bench/run.ts &gt; run.json</code></pre>
       </div>
     </section>
 
-    <section class="section alt" id="research" aria-labelledby="research-title">
+    <section class="section" id="research" aria-labelledby="research-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">04 &nbsp; / &nbsp; Research notes</p>
+          <p class="eyebrow">05 &nbsp; / &nbsp; Research notes</p>
           <h2 id="research-title">What should another agent earn?</h2>
           <p class="section-lede">A shorter wait, an independent fact or a caught mistake. Ten papers and four code reviews helped shape the study. These figures come from the cited experiments.</p>
         </div>
@@ -288,6 +320,7 @@ node bench/run.ts &gt; run.json</code></pre>
       </div>
       <nav aria-label="Footer">
         <a href="#design">How it works</a>
+        <a href="#foundations">Foundations</a>
         <a href="#study">Swarm study</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/NOTICE">Notice</a>
         <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/LICENSE">AGPL-3.0-or-later</a>

@@ -661,3 +661,28 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
   * { transition: none !important; }
   meter::-webkit-meter-optimum-value { transition: none; }
 }
+
+/* Foundations: equal Swarm and Super-agent pillars */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border-top: 2px solid var(--rule);
+  padding-top: var(--space-2);
+}
+.pillar:first-child { border-top-color: var(--accent); }
+.pillar:last-child { border-top-color: var(--gold); }
+.pillar .eyebrow { margin: 0; }
+.pillar h3 { margin: 0; font-size: var(--fs-h3); line-height: 1.2; }
+.pillar p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: var(--fs-body); }
+.pillar a { margin-top: 0.2rem; font-size: var(--fs-meta); }
+.foundation-cards { margin-top: var(--space-3); }
+@media (max-width: 750px) {
+  .pillars { grid-template-columns: 1fr; }
+}

@@ -8,7 +8,7 @@
 <h1 align="center">MEDJED</h1>
 
 <p align="center"><strong>Split work when it helps. Check it before it counts.</strong><br>
-A terminal orchestrator for Swarm workflows, with Codex and Claude on call for a second opinion.</p>
+A terminal orchestrator for Swarm workflows and Super-agent-style delegation, with Codex and Claude on call for a second opinion.</p>
 
 <p align="center">
   <a href="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml"><img src="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml/badge.svg?branch=main" alt="Verify and publish"></a>
@@ -17,7 +17,7 @@ A terminal orchestrator for Swarm workflows, with Codex and Claude on call for a
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-7a2e1f" alt="AGPL-3.0-or-later"></a>
 </p>
 
-<p align="center"><a href="#how-swarm-works">How it works</a> · <a href="#consultation">Consultation</a> · <a href="#quick-start">Quick start</a> · <a href="#study">Study</a> · <a href="docs/USAGE.md">Usage and CLI reference</a></p>
+<p align="center"><a href="#how-swarm-works">How it works</a> · <a href="#super-agent-foundations">Super-agent</a> · <a href="#consultation">Consultation</a> · <a href="#quick-start">Quick start</a> · <a href="#study">Study</a> · <a href="docs/USAGE.md">Usage and CLI reference</a></p>
 
 ## Why MEDJED
 
@@ -62,6 +62,23 @@ Solid lines are required work. Dashed lines are optional and never hold up the r
 - **Accounts for calls.** Calls, reuse, peak concurrency, tokens and priced/unpriced/unknown coverage stay visible; missing usage is never counted as zero.
 
 A concrete two-branch release-note plan is in [`examples/review.json`](examples/review.json).
+
+## Super-agent foundations
+
+MEDJED implements the Super-agent design pattern for terminal workflows. The DeepSeek Harness team's design article, *Exploring Super-agent Design: Towards a More Autonomous Agent System* (October 2026), and its public research prototype [`dsh-superagent-prototype`](https://github.com/deepseek-ai/dsh-superagent-prototype) describe an accountable-delegation model: explicit work and limits, coordination separated from execution, evidence-backed reporting and attention-minimal supervision. MEDJED applies these principles to Swarm plans, budgets, acceptance checks and caller sign-off, with read-only Codex and Claude consultation.
+
+| Design principle | How MEDJED applies it | Reference |
+| --- | --- | --- |
+| **Explicit, bounded delegation** | Dependency-checked Swarm plans, concurrency/call/deadline limits and optional branches | Super-agent design; Google AI co-scientist; Anthropic orchestrator–workers |
+| **Coordination separated from execution** | The caller owns the plan and final decision; workers run single tasks; consultation is read-only | Super-agent router–worker; OpenAI Agents SDK handoffs and guardrails |
+| **Verifiable outcomes** | Expected answers distinguish `complete` from `verified`; failed prerequisites stop dependent work | DeepSeek-R1, DeepSeek-Prover-V2 and DeepSeekMath-V2; Anthropic evaluator–optimizer |
+| **Bounded loops and stopping** | Every batch has finite calls and a hard deadline; optional work never holds up the required result | Anthropic agent-loop practice; DeepSeek effort tiers; OpenAI Agents SDK runner loop |
+| **Context and reuse** | Exact repeats with the same revision share one answer within a batch; usage keeps priced/unpriced/unknown coverage visible | DeepSeek context caching and context-budget reports (design analogy) |
+| **Attention-minimal human control** | Limits and acceptance are set once; the caller decides; failures and status stay inspectable | Super-agent attention principle; Anthropic human-in-the-loop practice |
+
+**Further reading.** [Super-agent article and prototype](https://github.com/deepseek-ai/dsh-superagent-prototype) · [DeepSeek-R1](https://arxiv.org/abs/2501.12948) · [DeepSeek-Prover-V2](https://arxiv.org/abs/2504.21801) · [DeepSeekMath-V2](https://arxiv.org/abs/2511.22570) · [DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969) · [Google AI co-scientist](https://arxiv.org/abs/2502.18864) · [Scaling agent systems](https://arxiv.org/abs/2512.08296) · [Google Co-RedTeam](https://arxiv.org/abs/2602.02164) · [Multiagent debate](https://arxiv.org/abs/2305.14325) · [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Anthropic: multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/) · [OpenAI practical guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) · [OpenAI: Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/). Annotated citations and scope notes are in [References](docs/REFERENCES.md).
+
+These sources are design references, not validation. MEDJED is an independent project, not affiliated with or endorsed by DeepSeek, Google, Anthropic or OpenAI, and its own tests, demos and results are the evidence for its behaviour.
 
 ## Consultation
 
@@ -112,7 +129,7 @@ Simulated workers on one small task: these are offline scheduling timings, not m
 
 - [Usage and CLI reference](docs/USAGE.md): commands, plan schema, result fields, exit codes, limits, pricing and CI.
 - [Consultation contract](docs/CONSULTATION.md): English-only headless adapters and provider limits.
-- [Study and methods](docs/RESEARCH.md) and [references](docs/REFERENCES.md).
+- [Study and methods](docs/RESEARCH.md) and [references and design foundations](docs/REFERENCES.md).
 - Source map: `src/cli.ts` (CLI), `src/swarm.ts` (scheduler), `src/types.ts` (shared types), `src/ui/` (terminal), `src/` adapters and demo, `bench/` (runner), `web/` (site and data), `test/`.
 
 ## Contributing and license
