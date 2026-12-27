@@ -1,0 +1,147 @@
+# Usage and CLI reference
+
+[Back to the README](../README.md) · [Study and methods](RESEARCH.md) · [References and attribution](REFERENCES.md)
+
+This is the detailed companion to the README: terminal keys and commands, the non-interactive CLI, the plan schema and result fields, limits, pricing estimates and release checks.
+
+## Terminal
+
+```sh
+node src/cli.mjs
+```
+
+The terminal starts with provider `flash`, Swarm off and width 2. Plain input goes to the selected provider when Swarm is off; `/swarm` splits only the current input at `||`.
+
+### Keys
+
+| Key | Effect |
+| --- | --- |
+| Tab | Focus the sidebar. |
+| ← → or 1–4 | Select the Todo, Agents, Groups or Usage tab while the sidebar is focused. Narrow terminals use the full screen. |
+| Esc | Return to the draft. |
+| PgUp, PgDn | Scroll the focused view or the draft view. |
+| Ctrl+A | Show all recent jobs, including failures and completed work. |
+| Enter | Send the draft, or run a command. |
+| Ctrl+C | Cancel current work; exit when idle. |
+| Ctrl+U | Clear the draft. |
+
+### Commands
+
+| Command | Effect |
+| --- | --- |
+| `/help` | List controls. |
+| `/demo 0`, `/demo 80` | Run the local four-document check with 0 or 80 ms simulated wait per document. |
+| `/consult QUESTION` | Ask Codex once, even if Swarm is enabled. |
+| `/swarm A \|\| B` | Send independent questions once for this turn. |
+| `/swarm on`, `/swarm off` | Split subsequent plain input at `\|\|`. |
+| `/provider flash`, `/provider codex` | Select the provider for plain input and Swarm. Each prompt starts fresh. |
+| `/width 2` | Set the concurrency ceiling (1–8). |
+| `/goal TEXT` | Set the local objective shown in the sidebar. |
+| `/todo TEXT`, `/done N` | Maintain local acceptance criteria; toggle item N. |
+| `/agents`, `/groups`, `/usage`, `/panel` | Open a sidebar tab or toggle the sidebar. |
+| `/new`, `/quit` | Start a clean session or exit. |
+
+Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay local and appear in the sidebar. Activity badges count starting and running calls. A reused answer spends no extra call. Groups show only current activity. Job history, usage and drafts are in process memory. No session is restored from a global log.
+
+### Demo plans
+
+`/demo 0` and `/demo 80` read the same four records. A small cost model selects one bundle for cheap reads and bounded parallelism for simulated waits. The terminal's `/width` (default 2) caps the plan; the CLI `demo` command defaults to width 4. The estimated setup and dispatch costs are illustrative (5 ms and 3 ms in `src/demo.mjs`). Live questions use the split you specify. The demo makes zero provider calls.
+
+## Non-interactive CLI
+
+`node src/cli.mjs --help` lists the commands.
+
+```sh
+node src/cli.mjs ask "Explain a stable sort in one paragraph."
+node src/cli.mjs swarm --concurrency 2 --max-calls 3 --timeout 90000 < examples/review.json
+node src/cli.mjs delegate consult < examples/review.json
+node src/cli.mjs demo --wait 0
+```
+
+Options: `--provider flash|codex` for `ask` or `swarm`; `--concurrency 1..8`, `--max-calls 1..32` and `--timeout 1..900000` (ms). `demo` accepts `--wait 0` or `--wait 80`. Use stdin for plan input and for material you want to keep out of process arguments. Prerequisite replies are untrusted data. Review any final prose before using it.
+
+### Example plan
+
+[`examples/review.json`](../examples/review.json) has one checked row (`sum`, expecting `5`) and two unchecked rows (`note` and `release`). `release` depends on both. If `sum` fails its check or is truncated, `release` is skipped and only `sum` and `note` are sent.
+
+Because `note` and `release` have no `expect`, the example's batch-level `verified` is `false` even when `ok` is `true`.
+
+## Plan JSON schema
+
+Input is a JSON object with one field, `questions`; any other top-level field is rejected. Plan input is limited to 256 KiB (262,144 bytes).
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `questions` | yes | 1–32 rows. |
+| `id` | yes | Unique within the plan; 1–64 letters, digits, dots, underscores or hyphens. |
+| `prompt` | yes | Non-empty string, at most 32,768 UTF-16 units. |
+| `dependsOn` | no | Array of unique prerequisite IDs. Missing or cyclic prerequisites are rejected before any call. |
+| `expect` | no | Non-empty expected text, compared after trimming. |
+| `revision` | no | String up to 256 characters. A cache key; it never retrieves evidence by itself. |
+| `name`, `group` | no | Labels up to 64 characters, without control or bidi characters. |
+
+Unknown row fields are rejected. The rendered prompt plus its prerequisite replies must stay within 65,536 characters; longer combined input fails that row.
+
+## Scheduling, reuse and limits
+
+The scheduler checks the graph before dispatch. Independent questions fill open slots immediately. Exact matches of the rendered prompt and revision share one result within the batch, including in-flight work; each consumer evaluates its own `expect` check. Supply the relevant evidence in the prompt and change its revision when it changes.
+
+Failure blocks descendants while unrelated work continues. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call; no silent voting, retries or extra selection calls run.
+
+## Results and exit codes
+
+| Field | Meaning |
+| --- | --- |
+| `ok` | True when every row is ok: no missing result, truncation, provider failure or failed declared check. Unchecked prose still needs review. |
+| `complete` | True when every row produced a full, nonempty reply without detected truncation. A wrong answer can be complete. |
+| `verified` | True only when every row has `verified: true`. |
+| `elapsedMs` | Wall time for the batch. |
+| `usage` | Counters described below. |
+| `results` | Rows in plan order. |
+
+The CLI adds `provider`; the demo also returns `plan` (`mode`, `width`, `estimateMs`). Row fields are `id`, `ok`, `status` (`completed`, `failed`, `skipped` or `cancelled`), `complete`, `verified`, `report` (reply text, when any), `truncated`, `error` (for failed rows) and optional `name`, `group` and `reusedFrom`.
+
+Row-level `verified` is `null` without an `expect` check, `true` or `false` with one, and `false` for rows that never produced an answer (failed, skipped or cancelled). A truncated unchecked row reports `verified: null`. A batch needs every row checked and passing.
+
+| `usage` field | Meaning |
+| --- | --- |
+| `calls` | Unique dispatches, including failures with reported usage. A reused answer spends no call. |
+| `reused` | Rows served by an exact cache match within the batch. |
+| `peak` | Observed peak concurrency. |
+| `input`, `output` | Reported input and output tokens. |
+| `unknown` | Calls whose usage was not reported completely. |
+| `priced`, `peakUnits`, `idleUnits` | Flash price coverage and integer 10^-8 CNY subtotals for peak and off-peak windows. |
+
+Exit codes are `0` for an OK batch, `1` for a failed batch, `2` for invalid input and `130` for an interrupted batch.
+
+## Live providers
+
+Plain text, `ask` and `swarm` default to **DeepSeek Flash**. Supply `DEEPSEEK_API_KEY` through your environment. MEDJED sends the input and declared prerequisite replies to the official chat endpoint. The model receives no local tools. Never put secrets in prompts. Both providers may incur charges. No provider call runs on startup.
+
+Optional Codex consultation requires a separately installed, signed-in Codex CLI supporting the [0.180.0 exec flags](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/exec/src/cli.rs). The adapter starts a fresh temporary working directory with a read-only sandbox, ephemeral mode, user configuration ignored, and memory reading, subagents and web search disabled. It passes text over stdin. CLI sign-in and the provider remain external trust boundaries. Read-only mode still permits reads. A missing provider fails explicitly. There is no automatic fallback.
+
+## Accounting
+
+The CLI counts each unique dispatch once including failures with reported usage. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). Peak windows are 09:00–12:00 and 14:00–18:00 on Beijing weekdays, excluding the State Council holiday periods for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm). Weekends stay off-peak even on make-up workdays. Other years use the weekday schedule only.
+
+Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data and Codex charges stay unpriced. The offline demo makes zero provider calls.
+
+## Release checks and CI
+
+The npm lockfile contains only this package. [CI](../.github/workflows/pages.yml) tests the terminal and experiment, verifies the OSV-Scanner binary digest, and scans the repository including pinned GitHub Actions before deploying the static site. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
+
+Local reproduction:
+
+```sh
+node --test
+node bench/summary.mjs web/data/*.json
+node bench/run.mjs --quick
+node bench/run.mjs > run.json
+node bench/summary.mjs run.json
+```
+
+## License
+
+Copyright (c) 2026 the medjed contributors. https://github.com/pee-ka-boo/MEDJED
+
+[AGPL-3.0-or-later](../LICENSE) with the notice preservation term in [NOTICE](../NOTICE). The adapted terminal layout retains its [upstream MIT notice](../licenses/dsh-TUI.txt).
