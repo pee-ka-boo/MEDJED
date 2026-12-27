@@ -15,7 +15,7 @@ The website and public terminal UI are **dark-only**. The website does not follo
 | Faint text / baseline | `--faint` | `#8E97A8` |
 | Decorative rule | `--rule` | `#364052` |
 | Control border | `--rule-strong` | `#6B7A94` |
-| Accent/focus | `--accent` | `#7DA1DE` |
+| Accent/links | `--accent` | `#7DA1DE` |
 | Text on accent | `--on-accent` | `#12161E` |
 | Success | `--success` | `#82B89D` |
 | Warning | `--warning` | `#D8B270` |
@@ -31,8 +31,8 @@ Checked contrast on the dark surfaces: ink is 14.5:1 on page background and 12.6
 
 The public terminal does not paint a background and keeps the user's font. It uses:
 
-- `1;38;5;25` for the blue accent (brand line and focus/selection emphasis).
-- `38;5;179` for the decorative prompt marker.
+- `1;38;5;25` for the blue accent (brand line and selection emphasis).
+- `38;5;179` for the gold wordmark and decorative prompt marker.
 - `38;5;245` for dim chrome and dividers.
 
 Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast; labels always accompany color.
@@ -41,7 +41,7 @@ Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast
 
 - Blue carries brand, links and selection on the website and accent emphasis in the terminal.
 - Focus rings use the brand gold so they stay visible around blue controls. The hero CTA is the one gold-filled control and uses ink text; gold is never a status fill.
-- Body links are underlined as well as colored. The hero eyebrow and primary button use gold with `--on-accent` text (9.3:1), never white. Secondary buttons and form controls use `--rule-strong` for their boundary.
+- Body links are underlined as well as colored. The hero eyebrow is gold text on the page background (9.3:1); the primary button pairs the gold fill with `--on-accent` text (9.3:1), never white. Secondary buttons and form controls use `--rule-strong` for their boundary.
 - Gold is restrained and never carries status: the hero eyebrow, the primary call to action, the wordmark, the terminal prompt marker, and a 2px top edge on the architecture cards. It is not mixed into navy surfaces and never pairs light text with a gold fill.
 - The study's headline result (`48.4% less time`) is gold text on the panel; the baseline bar stays neutral so gold marks the result, not the reference.
 - The architecture's checked box stays solid blue and dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.

@@ -271,6 +271,42 @@ test('optional branches cannot consume calls reserved for unstarted required wor
   assert.match(batch.results[2].error!, /budget/i)
 })
 
+test('a failed required row cancels pending optional work without stalling the batch', { timeout: 2000 }, async () => {
+  let calls = 0
+  const batch = await run([
+    task('required', { expect: 'ok' }),
+    task('optional', { optional: true }),
+  ], prompt => {
+    calls++
+    return { text: prompt === 'required' ? 'wrong' : 'ok' }
+  }, { concurrency: 1, timeout: 500 })
+  assert.equal(calls, 1)
+  assert.equal(batch.ok, false)
+  assert.deepEqual(batch.results.map(row => [row.id, row.status, row.optional]), [
+    ['required', 'failed', undefined],
+    ['optional', 'cancelled', true],
+  ])
+  assert.match(batch.results[1]!.error!, /optional work cancelled/i)
+})
+
+test('optional work does not start after the last required row is skipped', async () => {
+  const calls: string[] = []
+  const batch = await run([
+    task('sum', { expect: '5' }),
+    task('release', { dependsOn: ['sum'] }),
+    task('compare', { optional: true }),
+  ], prompt => {
+    calls.push(prompt)
+    return { text: prompt === 'sum' ? '4' : 'ok' }
+  }, { concurrency: 1, timeout: 500 })
+  assert.deepEqual(calls, ['sum'])
+  assert.equal(batch.ok, false)
+  assert.deepEqual(batch.results.map(row => [row.id, row.status]), [
+    ['sum', 'failed'], ['release', 'skipped'], ['compare', 'cancelled'],
+  ])
+  assert.match(batch.results[2]!.error!, /optional work cancelled/i)
+})
+
 test('the local document example changes its plan without changing the verified facts', async () => {
   const direct = await demo({}, 0)
   const split = await demo({ concurrency: 3 }, 80)

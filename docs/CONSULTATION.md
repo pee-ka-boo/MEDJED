@@ -16,7 +16,7 @@ node src/cli.ts delegate consult --provider claude < examples/review.json
 node src/cli.ts delegate consult --provider opencode < examples/review.json
 ```
 
-Each line is a separate example and can incur charges. The default for `delegate consult` and `/consult` is Codex. In the terminal, try `/consult --provider claude What is the net change from 7 additions and 2 removals?` to ask once without changing session settings. The analogous `/consult --provider opencode` selects OpenCode. The session command `/provider` and CLI commands `ask` and `swarm` accept `flash`, `codex`, `claude` and `opencode`. Direct Flash remains multilingual and is the default for ordinary input.
+Each line is a separate example and can incur charges. The default for `delegate consult` and `/consult` is Codex. In the terminal, try `/consult --provider claude Should a narrow-terminal diff collapse unchanged lines or keep both panes?` to ask once without changing session settings. The analogous `/consult --provider opencode` selects OpenCode. The session command `/provider` and CLI commands `ask` and `swarm` accept `flash`, `codex`, `claude` and `opencode`. Direct Flash remains multilingual and is the default for ordinary input.
 
 Use an English question with the three headless CLIs. MEDJED checks every prompt before dispatch, sets an English locale, adds an English-only instruction and checks the response before accepting it. The local check allows ASCII, tabs, line breaks, punctuation, currency and math symbols. It rejects other scripts, accented letters and emoji. It cannot distinguish all languages written in ASCII. No translation, fallback provider or extra reviewer is invoked. Local group and task labels are kept out of provider prompts.
 

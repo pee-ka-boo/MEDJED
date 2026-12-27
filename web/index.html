@@ -45,7 +45,7 @@
           <p class="eyebrow">Open-source orchestrator</p>
           <h1 id="title">MEDJED</h1>
           <p class="tagline">Split work when it helps. Check it before it counts.</p>
-          <p class="lede">Run dependent model calls as one Swarm under explicit concurrency, call and time limits. Tasks wait for prerequisites; a failed expected-answer check blocks dependent work. Optional read-only Codex or Claude consultation stays outside the Swarm.</p>
+          <p class="lede">Terminal orchestrator for Swarm workflows and Super-agent-style delegation. Run dependent model calls as one Swarm under explicit concurrency, call and time limits. Tasks wait for prerequisites; a failed declared check blocks dependent work. Optional read-only Codex or Claude consultation stays outside the Swarm.</p>
           <div class="actions">
             <a class="button primary" href="#design">See how Swarm works ↓</a>
             <a class="button secondary" href="#terminal">Run the offline demo</a>
@@ -111,9 +111,9 @@
             </div>
             <div class="consult-grid">
               <article class="consult-card"><h3>Codex · default</h3><p>Start here for heavy technical work: implementation, debugging, code analysis or test strategy. <code>/consult QUESTION</code></p></article>
-              <article class="consult-card"><h3>Claude · by choice</h3><p>Bring in Claude for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price provider calls; check current billing and keep the question compact. <code>/consult --provider claude QUESTION</code></p></article>
+              <article class="consult-card"><h3>Claude · by choice</h3><p>Bring in Claude for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. Codex and Claude calls stay unpriced; Flash/OpenCode estimates use published or estimated rates. Check current billing and keep the question compact. <code>/consult --provider claude QUESTION</code></p></article>
             </div>
-            <p class="section-note">Consultation is text-only and in English; you choose the reviewer and keep the final decision.</p>
+            <p class="section-note">Consultation is text-only and requests English with a character filter, not a full language detector. One provider serves each batch; there is no automatic fallback. You choose the reviewer and keep the final decision.</p>
           </div>
         </div>
         <div class="card-grid">
@@ -136,7 +136,7 @@
           <article class="pillar">
             <p class="eyebrow">Product pillar</p>
             <h3>Swarm execution</h3>
-            <p>Dependency-aware plans, hard limits and exact-text checks before results count.</p>
+            <p>Dependency-aware plans, hard limits and expected-answer checks when a plan declares them.</p>
             <a href="#design">See how Swarm works ↓</a>
           </article>
           <article class="pillar">
@@ -268,7 +268,7 @@ D = yellow
           </div>
           <div>
             <h3>Ask for a second opinion</h3>
-            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one English question, <code>/consult</code> defaults to Codex for heavy technical work; <code>/consult --provider claude</code> is optional for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price Codex or Claude calls; check current provider billing and keep briefs compact. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/CONSULTATION.md">consultation guide</a> for routing and limits.</p>
+            <p>Set <code>DEEPSEEK_API_KEY</code> in your environment to use Flash. Try <code>/swarm What is 7 minus 2? || Describe a simpler export menu in one line</code> to send two independent requests. For one consultation question, <code>/consult</code> defaults to Codex for heavy technical work; <code>/consult --provider claude</code> is optional for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price Codex or Claude calls; check current provider billing and keep briefs compact. One provider serves each batch, with no automatic fallback. See the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/CONSULTATION.md">consultation guide</a> for routing and limits.</p>
             <p>Provider calls send your text outside the terminal and may incur charges. Read the <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/USAGE.md">usage guide</a> before using live models.</p>
           </div>
         </div>

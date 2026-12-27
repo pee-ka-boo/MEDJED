@@ -136,6 +136,8 @@ export async function run(questions: readonly Question[], worker: Worker, {
     for (const id of requiredIds) if (!done.has(id) && !inFlight.has(id)) count++
     return count
   }
+  const allRequiredSettled = (): boolean => [...requiredIds].every(id => done.has(id))
+  const optionalCancelReason = 'Optional work cancelled after required tasks settled'
   function update<T extends RowEvent>(task: Task, result: T): T {
     const row: T & RowEvent = { ...result }
     if (task.name) row.name = task.name
@@ -149,6 +151,18 @@ export async function run(questions: readonly Question[], worker: Worker, {
   }
   function reject(task: Task, error: string, status = 'failed'): void {
     finish(task, { id: task.id, ok: false, complete: false, verified: false, status, error })
+  }
+  function cutOptional(): void {
+    if (optionalCut) return
+    optionalCut = true
+    for (const task of [...pending]) {
+      if (!task.optional) continue
+      reject(task, optionalCancelReason, 'cancelled')
+      pending.delete(task)
+    }
+    for (const controller of [...optionalControllers]) {
+      if (!controller.signal.aborted) controller.abort(new Error(optionalCancelReason))
+    }
   }
   function launch(task: Task, prompt: string, key: string): CacheEntry {
     const call = new AbortController()
@@ -231,18 +245,7 @@ export async function run(questions: readonly Question[], worker: Worker, {
   try {
     for (const task of tasks) update(task, { id: task.id, status: 'queued' })
     while (pending.size || running.size) {
-      if (!optionalCut && [...requiredIds].every(id => done.has(id))) {
-        optionalCut = true
-        const reason = 'Optional work cancelled after required tasks settled'
-        for (const task of [...pending]) {
-          if (!task.optional) continue
-          reject(task, reason, 'cancelled')
-          pending.delete(task)
-        }
-        for (const controller of [...optionalControllers]) {
-          if (!controller.signal.aborted) controller.abort(new Error(reason))
-        }
-      }
+      if (!optionalCut && allRequiredSettled()) cutOptional()
       let changed = false
       for (const task of pending) {
         if (performance.now() - started >= timeout) deadline()
@@ -285,9 +288,15 @@ export async function run(questions: readonly Question[], worker: Worker, {
         }
         pending.delete(task)
         changed = true
+        // The last required row can settle synchronously inside this pass
+        // (e.g. skipped after a failed prerequisite). Cut optional work before
+        // the loop can admit it in the same pass.
+        if (!task.optional && !optionalCut && allRequiredSettled()) cutOptional()
       }
       if (changed) await Promise.resolve()
-      else await Promise.race(running)
+      else if (running.size > 0) await Promise.race(running)
+      else if (pending.size === 0) break
+      else throw new Error('Scheduler stalled with pending work')
     }
     const results = tasks.map(task => done.get(task.id)!)
     const required = results.filter(row => !row.optional)

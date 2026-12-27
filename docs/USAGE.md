@@ -10,7 +10,7 @@ This is the detailed companion to the README: terminal keys and commands, the no
 node src/cli.ts
 ```
 
-The terminal starts with provider `flash`, Swarm off and width 2. Plain input goes to the selected provider when Swarm is off; `/swarm` splits only the current input at `||`.
+The terminal starts with provider `flash`, Swarm off and width 2. When Swarm is off, plain input goes to the selected provider; `/swarm A || B` splits only the current input at `||`, while bare `/swarm` toggles persistent split mode for later input.
 
 ### Keys
 
@@ -31,7 +31,7 @@ The terminal starts with provider `flash`, Swarm off and width 2. Plain input go
 | --- | --- |
 | `/help` | List controls. |
 | `/demo 0`, `/demo 80` | Run the local four-document check with 0 or 80 ms simulated wait per document. Bare `/demo` uses 80. |
-| `/consult QUESTION`, `/consult --provider claude QUESTION`, `/consult --provider opencode QUESTION` | Ask one question in English. The default is Codex. Swarm stays unchanged. |
+| `/consult QUESTION`, `/consult --provider claude QUESTION`, `/consult --provider opencode QUESTION` | Ask one question; English is requested and character-filtered. The default is Codex. Swarm stays unchanged. |
 | `/swarm A \|\| B` | Send independent questions once for this turn. |
 | `/swarm on`, `/swarm off`, `/swarm` | Split subsequent plain input at `\|\|`; bare `/swarm` toggles. |
 | `/provider flash`, `/provider codex`, `/provider claude`, `/provider opencode` | Select the provider for plain input and Swarm. Each prompt starts fresh. |
@@ -41,9 +41,9 @@ The terminal starts with provider `flash`, Swarm off and width 2. Plain input go
 | `/agents`, `/groups`, `/usage`, `/panel` | Open a sidebar tab or toggle the sidebar. |
 | `/new`, `/quit` | Start a clean session or exit. |
 
-Route consultations by difficulty, not size: Codex is the default for heavy technical work; `/consult --provider claude` is for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. MEDJED does not price provider calls; check current billing and keep briefs compact. See [headless consultation](CONSULTATION.md).
+Route consultations by difficulty, not size: Codex is the default for heavy technical work; `/consult --provider claude` is for genuinely difficult reasoning, architecture, UX or business questions, or a consequential uncertainty left after Codex. Codex and Claude charges stay unpriced; Flash estimates use published token prices and OpenCode amounts are estimates. Check current billing and keep briefs compact. One provider serves each batch, with no automatic fallback. See [headless consultation](CONSULTATION.md).
 
-Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay local and appear in the sidebar only when each part is 1–28 UTF-16 units; malformed `[.../...]` labels are rejected and other bracket text is sent as prompt text. Plan JSON `name` and `group` fields allow up to 64 UTF-16 units. Activity badges count running calls. A reused answer spends no extra call. Groups show only current activity. Job history, usage and drafts are in process memory. No session is restored from a global log.
+Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay local and appear in the sidebar only when each part is 1–28 Unicode code points; malformed `[.../...]` labels are rejected and other bracket text is sent as prompt text. Plan JSON `name` and `group` fields allow up to 64 UTF-16 units. Activity badges count running calls. A reused answer spends no extra call. Groups show only current activity. Job history, usage and drafts are in process memory. No session is restored from a global log.
 
 ### Demo plans
 
@@ -74,7 +74,7 @@ Input is a JSON object with one field, `questions`; any other top-level field is
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `questions` | yes | 1–32 rows. |
+| `questions` | yes | 1–32 rows, including at least one required row. |
 | `id` | yes | Unique within the plan; 1–64 letters, digits, dots, underscores or hyphens. |
 | `prompt` | yes | Non-empty string, at most 32,768 UTF-16 units. |
 | `dependsOn` | no | Array of unique prerequisite IDs. Missing or cyclic prerequisites are rejected before any call. |

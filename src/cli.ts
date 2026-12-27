@@ -5,13 +5,15 @@ import { providers, reviewers, workerFor } from './consult.ts'
 import { demo, type DemoPlan } from './demo.ts'
 import { asRecord, type BatchResult, type Question, type RunOptions } from './types.ts'
 
-const help = 'MEDJED   /   Swarm terminal harness\n\n' +
+const help = 'MEDJED   /   Terminal orchestrator for Swarm workflows and Super-agent-style delegation.\n\n' +
   '  node src/cli.ts                              interactive terminal\n' +
   '  node src/cli.ts demo [--wait 0|80]           four local documents\n' +
   '  node src/cli.ts ask "question"               one Flash turn\n' +
   '  node src/cli.ts swarm < plan.json            dependency graph via Flash\n' +
   '  node src/cli.ts delegate consult < plan.json English consultation (default Codex)\n\n' +
   '  Codex: heavy technical work. Claude: difficult reasoning, architecture, UX or business judgment.\n' +
+  '  Codex and Claude calls are unpriced; Flash estimates use published token prices. Check current billing.\n' +
+  '  One provider per batch; there is no automatic fallback.\n' +
   'Options: --provider flash|codex|claude|opencode (consult excludes flash)\n  --concurrency 1..8   --max-calls 1..32   --timeout 1..900000 (ms)\n' +
   'Send only information suitable for your provider. See docs/USAGE.md for the schema.'
 

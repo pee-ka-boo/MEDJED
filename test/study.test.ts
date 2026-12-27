@@ -62,3 +62,16 @@ test('the website architecture example matches the release-note plan', () => {
   assert.match(page, /Expected: 5/)
   assert.match(page, /7 − 2 = 5 · pass \/ fail/)
 })
+
+test('the website stays dark-only with canonical positioning and consultation contract', () => {
+  const site = new URL('../web/', import.meta.url)
+  const page = readFileSync(new URL('index.html', site), 'utf8')
+  const css = readFileSync(new URL('styles.css', site), 'utf8')
+  assert.match(page, /<meta name="color-scheme" content="dark">/)
+  assert(!page.includes('prefers-color-scheme'))
+  assert(!css.includes('prefers-color-scheme'))
+  assert(page.includes('Terminal orchestrator for Swarm workflows and Super-agent-style delegation.'))
+  assert.match(page, /no automatic fallback/)
+  assert.match(page, /character filter, not a full language detector/)
+  assert(!existsSync(new URL('favicon.svg', site)))
+})

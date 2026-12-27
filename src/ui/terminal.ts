@@ -91,7 +91,7 @@ export function fit(text: string, width: number, end = false): string {
 
 const help = [
   '/demo 0 or /demo 80  ·  local document check',
-  '/consult [--provider NAME] QUESTION  ·  English, default Codex',
+  '/consult [--provider NAME] QUESTION  ·  English requested, default Codex',
   '/swarm A || B  ·  ask independent questions this turn',
   '/swarm on or off  ·  split subsequent plain input at ||',
   '/provider flash|codex|claude|opencode  ·  plain input and Swarm',
@@ -193,7 +193,7 @@ export function render(s: State, cols: number, rows: number): string {
   const push = (text: string, style: (text: string) => string = t => t) => left.push(style(fit(text, chat)))
   if (rows >= 19) {
     for (const [a, b] of wordmark(chat)) {
-      left.push(gold('  ' + a) + accent(fit('  ' + b, chat - a.length - 2)))
+      left.push(gold('  ' + a) + gold(fit('  ' + b, chat - a.length - 2)))
     }
     push('')
   }
@@ -312,8 +312,11 @@ export async function command(s: State, input: string, redraw: () => void, signa
     s.log.push((row.ok ? '✓ ' : '! ') + (row.name || row.id) + (row.verified ? '  verified' : row.ok ? '  unchecked' : '  ' + row.status))
     s.log.push(row.ok ? row.report! : row.error!)
   }
+  const callLabel = local
+    ? batch.usage.calls === 1 ? ' local read' : ' local reads'
+    : ' ' + source + ' calls'
   s.log.push('#' + turn + '   ' + batch.elapsedMs + ' ms  ·  ' + batch.usage.calls +
-    (local ? ' local reads' : ' ' + source + ' calls') + '  ·  ' + batch.usage.reused + ' reused')
+    callLabel + '  ·  ' + batch.usage.reused + ' reused')
   s.jobs.splice(200)
   s.log.splice(0, Math.max(0, s.log.length - 200))
 }

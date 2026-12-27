@@ -113,12 +113,24 @@ test('layouts keep cells bounded, strip terminal controls and switch to a compac
     assert(!frame.includes('\x1b[2J') && !frame.includes('\u202e'))
     for (const row of stripVTControlCharacters(frame).split('\r\n')) assert(row.length < columns)
   }
+  const fullMark = render(s, 70, 24).split('\r\n').find(row => row.includes('██▄'))
+  assert.ok(fullMark?.includes('\x1b[38;5;179m'))
+  assert.ok(!fullMark?.includes('\x1b[1;38;5;25m'))
+  const compactMark = render(s, 36, 24).split('\r\n').find(row => row.includes('M E D'))
+  assert.ok(compactMark?.includes('\x1b[38;5;179m'))
 })
 
 test('a tight demo call budget keeps all four documents in a single bundle', async () => {
   const batch = await demo({ maxCalls: 2 }, 80)
   assert.equal(batch.usage.calls, 1)
   assert(batch.verified)
+})
+
+test('/demo 0 reports one local read for the bundle', async () => {
+  const s = newState()
+  await send(s, '/demo 0')
+  assert(s.log.some(line => line.includes('1 local read')))
+  assert(!s.log.some(line => line.includes('1 local reads')))
 })
 
 test('usage sidebar counts Claude calls and the agents tab marks the provider', async () => {

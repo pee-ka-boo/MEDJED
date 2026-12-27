@@ -204,12 +204,12 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
 .chips-line { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 .chips-line span { white-space: nowrap; }
 .hero-art { display: flex; justify-content: flex-end; }
-.hero-art picture { display: block; margin-right: calc(var(--mark-h) * -0.0375); }
 .hero-mark {
   display: block;
   width: auto;
   max-width: 100%;
   height: var(--mark-h);
+  margin-right: calc(var(--mark-h) * -0.0375);
   object-fit: contain;
 }
 
@@ -228,7 +228,6 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
 .stat { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 .stat strong { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); }
 .stat span { font-size: var(--fs-meta); color: var(--muted); }
-.stat small { display: block; margin-top: 0.15rem; font-size: var(--fs-label); color: var(--faint); }
 
 /* Sections */
 .section { padding: clamp(2.5rem, 5vw, 4rem) 0; }
@@ -528,7 +527,7 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
   .hero { --mark-h: 11rem; }
   .hero-grid { grid-template-columns: 1fr; gap: var(--space-3); }
   .hero-art { order: -1; justify-content: flex-start; }
-  .hero-art picture { margin-right: 0; margin-left: calc(var(--mark-h) * -0.0375); }
+  .hero-mark { margin-right: 0; margin-left: calc(var(--mark-h) * -0.0375); }
 }
 
 @media (max-width: 750px) {
@@ -607,7 +606,7 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
 .pillar h3 { margin: 0; font-size: var(--fs-h3); line-height: 1.2; }
 .pillar p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: var(--fs-body); }
 .pillar a { margin-top: 0.2rem; font-size: var(--fs-meta); }
-.foundation-cards { margin-top: var(--space-3); }
+.foundation-cards { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: var(--space-3); }
 @media (max-width: 750px) {
   .pillars { grid-template-columns: 1fr; }
 }
