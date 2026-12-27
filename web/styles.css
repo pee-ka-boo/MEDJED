@@ -1,17 +1,25 @@
 :root {
   color-scheme: light dark;
   --bg: #fbfaf7;
-  --bg-alt: #f3f0e9;
+  --bg-alt: #f6f3ed;
   --panel: #ffffff;
-  --ink: #171614;
+  --raised: #eee5d2;
+  --ink: #343945;
   --muted: #5d5a54;
   --faint: #7a766e;
   --rule: #d9d4ca;
-  --accent: #7a2e1d;
-  --accent-soft: rgba(122, 46, 29, 0.09);
+  --rule-strong: #857f74;
+  --accent: #345cad;
+  --accent-soft: rgba(52, 92, 173, 0.10);
+  --on-accent: #ffffff;
+  --success: #2f6b50;
+  --warning: #805510;
+  --error: #a33a4a;
+  --seat-codex: #0b6e55;
+  --seat-claude: #a3472a;
   --gold: #b08d4f;
-  --code-bg: #1e1c19;
-  --code-ink: #f3efe6;
+  --code-bg: #1c2330;
+  --code-ink: #e8e6e0;
   --shadow: 0 1px 2px rgba(23, 22, 20, 0.06), 0 12px 32px rgba(23, 22, 20, 0.07);
   --radius: 14px;
   --max: 72rem;
@@ -33,18 +41,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
-    --bg-alt: #191816;
-    --panel: #1d1b18;
-    --ink: #f1eee8;
+    --bg: #12161e;
+    --bg-alt: #171c27;
+    --panel: #1c2330;
+    --raised: #242b3a;
+    --ink: #e8e6e0;
     --muted: #b3ada2;
-    --faint: #8e897f;
-    --rule: #33302b;
-    --accent: #d47a5c;
-    --accent-soft: rgba(224, 160, 138, 0.12);
+    --faint: #8e97a8;
+    --rule: #364052;
+    --rule-strong: #6f7c94;
+    --accent: #7da1de;
+    --accent-soft: rgba(125, 161, 222, 0.14);
+    --on-accent: #12161e;
+    --success: #82b89d;
+    --warning: #d8b270;
+    --error: #da8a93;
+    --seat-codex: #3cc492;
+    --seat-claude: #d97757;
     --gold: #d4b678;
-    --code-bg: #0d0c0b;
-    --code-ink: #f1eee8;
+    --code-bg: #0d1117;
+    --code-ink: #e8e6e0;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px rgba(0, 0, 0, 0.3);
     --meter-bundle: var(--gold);
     --meter-neutral: color-mix(in srgb, var(--ink), var(--panel) 58%);
@@ -208,12 +224,12 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .button:hover { text-decoration: none; }
-.button.primary { background: var(--accent); color: #fff; border: 1px solid transparent; }
-.button.primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); color: #fff; }
+.button.primary { background: var(--accent); color: var(--on-accent); border: 1px solid transparent; }
+.button.primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); color: var(--on-accent); }
 .button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
 .button.secondary:hover { border-color: var(--accent); color: var(--accent); }
 @media (prefers-color-scheme: dark) {
-  .button.primary, .button.primary:hover { color: #141210; }
+  .button.primary, .button.primary:hover { color: var(--on-accent); }
 }
 .chips-line { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 .chips-line span { white-space: nowrap; }
@@ -338,7 +354,7 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
   overflow-wrap: anywhere;
   overflow-x: auto;
 }
-.art-example .dim { color: #dbbc82; }
+.art-example .dim { color: var(--gold); }
 .terminal-example { margin: var(--space-3) 0 0; max-width: 42rem; }
 
 /* Paired notes */
@@ -559,8 +575,8 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
 }
 .arch-node strong { display: block; font-size: var(--fs-meta); }
 .arch-node span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: var(--fs-label); }
-.arch-node.check { background: var(--accent); border-color: var(--accent); color: #fff; }
-.arch-node.check span { color: color-mix(in srgb, #fff 82%, transparent); }
+.arch-node.check { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.arch-node.check span { color: color-mix(in srgb, var(--on-accent) 82%, transparent); }
 .arch-node.dotted { border-style: dashed; background: transparent; color: var(--muted); }
 .arch-workers { flex: 1; display: grid; gap: 0.4rem; }
 .arch-skip { margin: 0.7rem 0 0; color: var(--muted); font-size: var(--fs-meta); }
@@ -576,8 +592,8 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
 .consult-card p { margin: 0; color: var(--muted); }
 .consult-card code { font-size: 0.85em; }
 @media (prefers-color-scheme: dark) {
-  .arch-node.check { color: #141210; }
-  .arch-node.check span { color: color-mix(in srgb, #141210 78%, transparent); }
+  .arch-node.check { color: var(--on-accent); }
+  .arch-node.check span { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
 }
 
 @media (max-width: 960px) {
