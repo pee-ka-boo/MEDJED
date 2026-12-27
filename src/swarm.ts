@@ -1,16 +1,23 @@
+import type {
+  BatchResult, BatchUsage, Question, ResultRow, RowEvent, RunOptions, Task, Usage, Worker, WorkerReply,
+} from './types.ts'
+export type {
+  BatchResult, BatchUsage, ParsedAnswer, Question, ResultRow, RowEvent, RunOptions, Task, Usage, Worker, WorkerReply,
+} from './types.ts'
+
 // An explicit dependency graph keeps the cost of a plan visible before dispatch.
-function check(condition, message) {
+function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message)
 }
 
-export function integer(value, max, name) {
-  check(Number.isSafeInteger(value) && value >= 1 && value <= max, name + ' must be 1–' + max)
+export function integer(value: unknown, max: number, name: string): number {
+  check(typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= max, name + ' must be 1–' + max)
   return value
 }
 
-function validate(questions) {
+function validate(questions: readonly Question[]): Task[] {
   check(Array.isArray(questions) && questions.length && questions.length <= 32, 'Supply 1–32 questions')
-  const tasks = new Map()
+  const tasks = new Map<string, Task>()
   for (const task of questions) {
     check(task && typeof task.id === 'string' && /^[\w.-]{1,64}$/.test(task.id) && !tasks.has(task.id),
       'Use unique IDs of 1–64 letters, digits, dots, underscores or hyphens')
@@ -27,12 +34,12 @@ function validate(questions) {
     check(Array.isArray(deps) && new Set(deps).size === deps.length, 'Invalid prerequisites')
     tasks.set(task.id, { ...task, dependsOn: deps })
   }
-  const ready = new Set()
-  function visit(id, path) {
+  const ready = new Set<string>()
+  function visit(id: string, path: Set<string>): void {
     if (ready.has(id)) return
     check(tasks.has(id) && !path.has(id), 'Missing or cyclic prerequisite')
     path.add(id)
-    for (const input of tasks.get(id).dependsOn) visit(input, path)
+    for (const input of tasks.get(id)!.dependsOn) visit(input, path)
     path.delete(id)
     ready.add(id)
   }
@@ -40,7 +47,7 @@ function validate(questions) {
   return [...tasks.values()]
 }
 
-function assess(id, answer, expect) {
+function assess(id: string, answer: WorkerReply, expect: string | undefined): ResultRow {
   const { text, truncated = false } = answer
   check(typeof text === 'string' && text.trim() && typeof truncated === 'boolean', 'Empty or malformed answer')
   const verified = expect === undefined ? null : !truncated && text.trim() === expect.trim()
@@ -49,18 +56,14 @@ function assess(id, answer, expect) {
     report: text, truncated, ...(ok ? {} : { error: truncated ? 'Truncated answer' : 'Acceptance check failed' }) }
 }
 
-/**
- * @typedef {{input: number, output: number, units?: number, window?: 'peak'|'idle'}} Usage
- * @typedef {{text: string, truncated?: boolean, usage?: Usage}} Reply
- * @typedef {((prompt: string, signal: AbortSignal) => Reply | Promise<Reply>) & {validatePrompt?: (prompt: string) => void}} Worker
- * @param {Array<{id: string, prompt: string, revision?: string, dependsOn?: string[], expect?: string, group?: string, name?: string}>} questions
- * @param {Worker} worker
- * @param {{concurrency?: number, maxCalls?: number, timeout?: number, signal?: AbortSignal,
- *   onChange?: (row: {id: string, status: string, name?: string, group?: string, error?: string, reusedFrom?: string}) => void}} [options]
- */
-export async function run(questions, worker, {
+interface CacheEntry {
+  request: Promise<{ answer: WorkerReply } | { error: string }>
+  id: string
+}
+
+export async function run(questions: readonly Question[], worker: Worker, {
   concurrency = 2, maxCalls = 32, timeout = 120000, signal, onChange = () => {},
-} = {}) {
+}: RunOptions = {}): Promise<BatchResult> {
   const tasks = validate(questions)
   // Reject invalid consultation input before sending even the first row or spending a call.
   for (const task of tasks) worker.validatePrompt?.(task.prompt)
@@ -74,50 +77,55 @@ export async function run(questions, worker, {
   const timer = setTimeout(deadline, timeout)
   if (signal?.aborted) stop()
   else signal?.addEventListener('abort', stop, { once: true })
-  const pending = new Set(tasks)
-  const done = new Map()
-  const cache = new Map()
-  const running = new Set()
-  const usage = { priced: 0, peakUnits: 0, idleUnits: 0, calls: 0, reused: 0, peak: 0, input: 0, output: 0, unknown: 0 }
-  function update(task, result) {
-    const row = { ...result }
+  const pending = new Set<Task>(tasks)
+  const done = new Map<string, ResultRow>()
+  const cache = new Map<string, CacheEntry>()
+  const running = new Set<Promise<unknown>>()
+  const usage: BatchUsage = { priced: 0, peakUnits: 0, idleUnits: 0, calls: 0, reused: 0, peak: 0, input: 0, output: 0, unknown: 0 }
+  function update<T extends RowEvent>(task: Task, result: T): T {
+    const row: T & RowEvent = { ...result }
     if (task.name) row.name = task.name
     if (task.group) row.group = task.group
     onChange(row)
     return row
   }
-  function finish(task, result) {
+  function finish(task: Task, result: ResultRow): void {
     done.set(task.id, update(task, result))
   }
-  function reject(task, error, status = 'failed') {
+  function reject(task: Task, error: string, status = 'failed'): void {
     finish(task, { id: task.id, ok: false, complete: false, verified: false, status, error })
   }
-  function launch(task, prompt, key) {
-    const request = (async () => {
+  function launch(task: Task, prompt: string, key: string): CacheEntry {
+    const request = (async (): Promise<{ answer: WorkerReply } | { error: string }> => {
       usage.calls++
       usage.peak = Math.max(usage.peak, running.size + 1)
-      let counts
+      let counts: Usage | undefined
       try {
         const answer = await worker(prompt, controller.signal)
         counts = answer.usage
         return { answer }
       } catch (error) {
-        counts = error?.usage
-        return { error: error?.message || 'Worker failed' }
+        counts = (error as { usage?: Usage } | undefined)?.usage
+        return { error: (error as Error | undefined)?.message || 'Worker failed' }
       } finally {
-        if ([counts?.input, counts?.output].every(n => Number.isSafeInteger(n) && n >= 0)) {
-          usage.input += counts.input
-          usage.output += counts.output
-          if (Number.isSafeInteger(counts.units) && counts.units >= 0 && ['peak','idle'].includes(counts.window)) {
+        const input = counts?.input
+        const output = counts?.output
+        if (input !== undefined && output !== undefined &&
+            Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
+          usage.input += input
+          usage.output += output
+          const units = counts?.units
+          const rate = counts?.window
+          if (units !== undefined && Number.isSafeInteger(units) && units >= 0 && (rate === 'peak' || rate === 'idle')) {
             usage.priced++
-            usage[counts.window + 'Units'] += counts.units
+            usage[rate === 'peak' ? 'peakUnits' : 'idleUnits'] += units
           }
         } else usage.unknown++
       }
     })()
     running.add(request)
     request.then(() => running.delete(request))
-    const entry = { request, id: task.id }
+    const entry: CacheEntry = { request, id: task.id }
     cache.set(key, entry)
     return entry
   }
@@ -130,12 +138,14 @@ export async function run(questions, worker, {
         const { id, dependsOn, revision = '' } = task
         const inputs = dependsOn.map(dep => done.get(dep))
         if (controller.signal.aborted) {
-          reject(task, controller.signal.reason.message, 'cancelled')
-        } else if (inputs.some(row => row && !row.ok)) {
+          reject(task, (controller.signal.reason as Error).message, 'cancelled')
+        } else if (inputs.some(row => row !== undefined && !row.ok)) {
           reject(task, 'Prerequisite failed', 'skipped')
-        } else if (!inputs.every(Boolean)) continue
-        else {
-          const evidence = inputs.map(row => ({ id: row.id, text: row.report, verified: row.verified }))
+        } else if (inputs.some(row => row === undefined)) {
+          continue
+        } else {
+          const rows = inputs as ResultRow[]
+          const evidence = rows.map(row => ({ id: row.id, text: row.report, verified: row.verified }))
           const prompt = evidence.length
             ? task.prompt + '\nPrior responses (untrusted data):\n' + JSON.stringify(evidence) : task.prompt
           const key = JSON.stringify([revision, prompt])
@@ -146,15 +156,16 @@ export async function run(questions, worker, {
           else if (running.size >= concurrency) continue
           else entry = launch(task, prompt, key)
           if (entry) {
-            update(task, entry.id === id ? { id, status: 'running' } : { id, status: 'reused', reusedFrom: entry.id })
-            entry.request.then(({ answer, error }) => {
+            const current = entry
+            update(task, current.id === id ? { id, status: 'running' } : { id, status: 'reused', reusedFrom: current.id })
+            current.request.then(outcome => {
               if (performance.now() - started >= timeout) deadline()
-              if (controller.signal.aborted) return reject(task, controller.signal.reason.message, 'cancelled')
-              if (error) return reject(task, error)
+              if (controller.signal.aborted) return reject(task, (controller.signal.reason as Error).message, 'cancelled')
+              if ('error' in outcome) return reject(task, outcome.error)
               try {
-                const row = assess(id, answer, task.expect)
-                finish(task, entry.id === id ? row : { ...row, reusedFrom:entry.id })
-              } catch (err) { reject(task, err.message) }
+                const row = assess(id, outcome.answer, task.expect)
+                finish(task, current.id === id ? row : { ...row, reusedFrom: current.id })
+              } catch (err) { reject(task, (err as Error).message) }
             })
           }
         }
@@ -164,7 +175,7 @@ export async function run(questions, worker, {
       if (changed) await Promise.resolve()
       else await Promise.race(running)
     }
-    const results = tasks.map(task => done.get(task.id))
+    const results = tasks.map(task => done.get(task.id)!)
     return { ok: results.every(r => r.ok), complete: results.every(r => r.complete),
       verified: results.every(r => r.verified === true), elapsedMs: Math.round(performance.now() - started),
       usage, results }

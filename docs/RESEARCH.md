@@ -1,6 +1,6 @@
 # When does Swarm pay off?
 
-[Interactive comparison](https://pee-ka-boo.github.io/MEDJED/#study) · [Runner](../bench/run.mjs) · [Recompute the statistics](../bench/summary.mjs)
+[Interactive comparison](https://pee-ka-boo.github.io/MEDJED/#study) · [Runner](../bench/run.ts) · [Recompute the statistics](../bench/summary.ts)
 
 The unit of success is a deliverable that passes the same check across all plans. Four document reads make a useful control. Their answers are unambiguous, so we can isolate the time spent starting workers and waiting for independent inputs.
 
@@ -30,11 +30,11 @@ The timer covers a cold CLI launch, separate worker processes, message parsing a
 Run these commands from the repository root. A quick run exercises one measured round after warm-up. Omit it for the two complete runs.
 
 ```sh
-node bench/summary.mjs web/data/*.json
-node bench/run.mjs --quick
-node bench/run.mjs > first.json
-node bench/run.mjs > second.json
-node bench/summary.mjs first.json second.json
+node bench/summary.ts web/data/*.json
+node bench/run.ts --quick
+node bench/run.ts > first.json
+node bench/run.ts > second.json
+node bench/summary.ts first.json second.json
 ```
 
 **Negative controls** run outside the timed sample. One reader returned purple for a blue document. The second control exceeded the output cap. Both fooled the original process-success check. The public adapter rejects the cut answer and still needs an independent fact check for the wrong color. The answer key rejected both controls in every run. The original files also include isolated reuse and voting examples. Three identical votes under different proposal IDs failed to reach a threshold of two. Those cases are independent of timing and excluded from all counts above.

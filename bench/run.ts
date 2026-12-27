@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { arms, summarize, audit } from './summary.mjs'
+import { arms, summarize, audit, type StudyData } from './summary.ts'
+import type { BatchResult } from '../src/types.ts'
 
 const docs = ['A|blue|v1', 'B|red|v2', 'C|green|v3', 'D|yellow|v4']
 const gold = ['A=blue','B=red','C=green','D=yellow']
-const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url))
+const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url))
 const cases = arms.map((key, i) => ({ key, width: [1,1,2,4,4][i],
   groups: i === 0 ? [docs] : (i === 4 ? [...docs,...docs] : docs).map(doc => [doc]) }))
 const fixture = String.raw`
@@ -31,7 +32,7 @@ console.log(JSON.stringify({type:"turn.completed"}))
 `
 const root = mkdtempSync(join(tmpdir(), 'medjed-bench-'))
 
-function batch({ groups, width }, wait, fault = '') {
+function batch({ groups, width }: { groups: string[][]; width: number }, wait: number, fault = '') {
   // Separate revisions deliberately force redundant calls in the repeat arm only.
   const questions = groups.map((docs, i) => ({
     id: 'q' + i, revision: i < 4 ? 'first' : 'second',
@@ -43,15 +44,15 @@ function batch({ groups, width }, wait, fault = '') {
     env: { HOME: root, TMPDIR: root, PATH: root },
   })
   assert.equal(child.status, fault === 'long' ? 1 : 0, child.stderr)
-  const reply = JSON.parse(child.stdout)
+  const reply = JSON.parse(child.stdout) as BatchResult & { provider?: string }
   assert.deepEqual(reply.results.map(r => r.id), questions.map(q => q.id))
   assert.equal(reply.usage.calls, questions.length)
-  const pairs = []
+  const pairs: string[] = []
   let truncated = 0
   for (const row of reply.results) {
     if (row.truncated) { truncated++; continue }
     assert(row.ok)
-    for (const [id, value] of Object.entries(JSON.parse(row.report))) pairs.push(id + '=' + value)
+    for (const [id, value] of Object.entries(JSON.parse(row.report!) as Record<string, unknown>)) pairs.push(id + '=' + (value as string))
   }
   const unique = [...new Set(pairs)].sort()
   const accepted = !truncated && JSON.stringify(unique) === JSON.stringify(gold)
@@ -59,13 +60,13 @@ function batch({ groups, width }, wait, fault = '') {
     pairs: pairs.length, distinct: unique.length, truncated }
 }
 
-function collect() {
+function collect(): StudyData {
   const repeats = process.argv.includes('--quick') ? 1 : 21
-  const data = { implementation: 'public-node', node: process.version, platform: process.platform,
+  const data: StudyData = { implementation: 'public-node', node: process.version, platform: process.platform,
     repeats, seed: 426, controls: {}, timings: { 0: {}, 80: {} } }
   for (const fault of ['wrong','long']) data.controls[fault] = batch(cases[2], 0, fault)
   let state = data.seed
-  const jobs = [0,80].flatMap(wait => cases.map(arm => ({ arm, wait, samples: [] })))
+  const jobs = [0,80].flatMap(wait => cases.map(arm => ({ arm, wait, samples: [] as number[] })))
   for (let round = 0; round <= repeats; round++) {
     for (let i = jobs.length - 1; i > 0; i--) {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0

@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { audit } from '../bench/summary.mjs'
+import { audit } from '../bench/summary.ts'
 
 test('all 840 measured batches support the published comparison and acceptance controls', () => {
   for (const [i,key] of ['samples','repeat','public1','public2'].entries()) {
-    const data = JSON.parse(readFileSync(new URL('../web/data/' + key + '.json', import.meta.url)))
+    const data = JSON.parse(readFileSync(new URL('../web/data/' + key + '.json', import.meta.url), 'utf8'))
     const rows = audit(data)
     assert.equal(rows.reduce((total, r) => total + r.n, 0),210)
     const split = rows.filter(row => row.key === 'four_width_four')
@@ -18,7 +18,7 @@ test('all 840 measured batches support the published comparison and acceptance c
 
 test('the static study table matches the default dataset and comparator', () => {
   const page = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')
-  const data = JSON.parse(readFileSync(new URL('../web/data/samples.json', import.meta.url)))
+  const data = JSON.parse(readFileSync(new URL('../web/data/samples.json', import.meta.url), 'utf8'))
   const arms = ['one_bundle', 'four_serial', 'four_width_two', 'four_width_four', 'eight_repeat_width_four']
   const labels = ['One bundle', 'Four in series', 'Two at a time', 'Four at once', 'Eight, four at once']
   const timings = data.timings['80']

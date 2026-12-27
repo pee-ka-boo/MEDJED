@@ -151,20 +151,20 @@
         <div class="section-head">
           <p class="eyebrow">02 &nbsp; / &nbsp; In the terminal</p>
           <h2 id="terminal-title">Try the four-document task.</h2>
-          <p class="section-lede">Use Node.js 22.18 or later on Linux. The demo and benchmark work offline after cloning, with no provider sign-in or package installation.</p>
+          <p class="section-lede">Use Node.js 22.18 or later on Linux. The demo and benchmark work offline after cloning, with no provider sign-in or package installation. The source is strict TypeScript 7.0.2 and runs through Node.js native type stripping, so no build step is needed; for development, <code>npm install</code> followed by <code>npm run typecheck</code> checks the types.</p>
         </div>
         <div class="code-grid">
           <div class="code-card">
             <div class="code-head">Open the custom TUI</div>
             <pre><code>git clone https://github.com/pee-ka-boo/MEDJED.git
 cd MEDJED
-node src/cli.mjs</code></pre>
+node src/cli.ts</code></pre>
           </div>
           <div class="code-card">
             <div class="code-head">Compare the published data and start a short run</div>
-            <pre><code>node bench/summary.mjs web/data/*.json
-node bench/run.mjs --quick
-node bench/run.mjs &gt; run.json</code></pre>
+            <pre><code>node bench/summary.ts web/data/*.json
+node bench/run.ts --quick
+node bench/run.ts &gt; run.json</code></pre>
           </div>
         </div>
         <pre class="art-example terminal-example" aria-label="Example demo output"><span class="dim">›</span> /demo 80
@@ -238,7 +238,7 @@ node bench/run.mjs &gt; run.json</code></pre>
             <p class="finding-figure">37% vs 25%</p>
           </li>
         </ul>
-        <p class="doc-links"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md">Read the full study ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/bench/run.mjs">Reproduction ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/src/swarm.mjs">Scheduler ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">References ↗</a></p>
+        <p class="doc-links"><a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/RESEARCH.md">Read the full study ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/bench/run.ts">Reproduction ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/src/swarm.ts">Scheduler ↗</a> · <a href="https://github.com/pee-ka-boo/MEDJED/blob/main/docs/REFERENCES.md">References ↗</a></p>
       </div>
     </section>
   </main>

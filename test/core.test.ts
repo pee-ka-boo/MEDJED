@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { demo, plan } from '../src/demo.mjs'
-import { run } from '../src/swarm.mjs'
+import { demo, plan } from '../src/demo.ts'
+import { run, type RowEvent, type Worker } from '../src/swarm.ts'
 
-const task = (id, fields = {}) => ({ id, prompt: id, ...fields })
+const task = (id: string, fields: Record<string, unknown> = {}) => ({ id, prompt: id, ...fields })
 
 test('rejects invalid graphs and limits before making any calls', async () => {
   let calls = 0
@@ -25,9 +25,9 @@ test('rejects invalid graphs and limits before making any calls', async () => {
 
 test('ready tasks fill the available slots and results keep input order', async () => {
   const tasks = [task('merge', { dependsOn: ['b','a'] }), task('a', { expect: 'A' }), task('b'), task('c')]
-  const starts = [], finishes = [], events = []
+  const starts: string[] = [], finishes: string[] = [], events: RowEvent[] = []
   // Release A only after C starts. A scheduler that waits for a full wave cannot progress.
-  const gate = Promise.withResolvers()
+  const gate = Promise.withResolvers<void>()
   let active = 0, peak = 0
   const batch = await run(tasks, async (prompt, signal) => {
     const id = prompt.split('\n')[0]
@@ -40,7 +40,7 @@ test('ready tasks fill the available slots and results keep input order', async 
     if (id === 'c') gate.resolve()
     if (id === 'merge') {
       assert(finishes.includes('a') && finishes.includes('b'))
-      assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)), [
+      assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)!), [
         { id: 'b', text: 'B', verified: null }, { id: 'a', text: 'A', verified: true },
       ])
     }
@@ -60,7 +60,7 @@ test('ready tasks fill the available slots and results keep input order', async 
 })
 
 test('same revision reuses in-flight answers and applies separate acceptance checks', async () => {
-  const question = (id, revision, fields = {}) => task(id, { prompt: 'colour?', revision, ...fields })
+  const question = (id: string, revision: string, fields: Record<string, unknown> = {}) => task(id, { prompt: 'colour?', revision, ...fields })
   const batch = await run([
     question('original', 'v1', { expect: 'blue' }),
     question('duplicate', 'v1', { expect: 'red' }),
@@ -99,7 +99,7 @@ test('identical questions with different evidence stay separate', async () => {
 })
 
 test('a blocked branch cannot consume calls or suppress independent results', async () => {
-  const seen = []
+  const seen: string[] = []
   const batch = await run([
     task('bad', { expect: 'correct' }), task('downstream', { dependsOn: ['bad'] }),
     task('cut', { expect: 'correct' }), task('empty'), task('ok', { expect: 'correct' }),
@@ -118,7 +118,7 @@ test('a blocked branch cannot consume calls or suppress independent results', as
 })
 
 test('a failed call is charged once, partial counts stay unknown and reuse consumes no budget', async () => {
-  const worker = async prompt => {
+  const worker: Worker = async prompt => {
     if (prompt === 'failed') throw Object.assign(Error('Failed'), { usage: { input: 9, output: 3 } })
     return { text: 'done', usage: { input: 5 } }
   }
@@ -130,16 +130,17 @@ test('a failed call is charged once, partial counts stay unknown and reuse consu
   assert.equal(batch.usage.input, 9)
   assert.equal(batch.usage.output, 3)
   assert.equal(batch.results[2].status, 'skipped')
-  assert.match(batch.results[2].error, /budget/i)
+  assert.match(batch.results[2].error!, /budget/i)
   assert.equal(batch.results[3].ok, true)
 })
 
 test('cancellation before dispatch and in flight leaves no unreported rows', async () => {
   const tasks = [task('a'), task('b')]
   const controller = new AbortController()
-  const worker = async (_, signal) => {
+  const worker: Worker = async (_, signal) => {
     controller.abort()
     signal.throwIfAborted()
+    return { text: '' }
   }
   for (const calls of [1, 0]) {
     const batch = await run(tasks, worker, { signal: controller.signal, concurrency: 1 })
@@ -154,7 +155,7 @@ test('one deadline covers all running and queued work', async () => {
     return await delay(2000, { text: 'too late' }, { signal })
   }, { concurrency: 2, timeout: 40 })
   assert.equal(batch.usage.calls, 2)
-  assert(batch.results.every(row => row.status === 'cancelled' && /deadline/i.test(row.error)))
+  assert(batch.results.every(row => row.status === 'cancelled' && /deadline/i.test(row.error!)))
 })
 
 test('the local document example changes its plan without changing the verified facts', async () => {
@@ -174,7 +175,7 @@ test('the local document example changes its plan without changing the verified 
 test('overlapping batches in one process isolate cancellation, answers and usage', async () => {
   const tasks = [task('same')]
   const source = new AbortController()
-  const gate = Promise.withResolvers()
+  const gate = Promise.withResolvers<void>()
   const left = run(tasks, async () => {
     await gate.promise
     return { text: 'left', usage: { input: 13, output: 2 } }

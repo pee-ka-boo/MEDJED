@@ -5,9 +5,9 @@ Use one reviewer for a specific uncertainty. Give it only the evidence it needs.
 ## Choose one provider
 
 ```sh
-node src/cli.mjs delegate consult --provider codex < examples/review.json
-node src/cli.mjs delegate consult --provider claude < examples/review.json
-node src/cli.mjs delegate consult --provider opencode < examples/review.json
+node src/cli.ts delegate consult --provider codex < examples/review.json
+node src/cli.ts delegate consult --provider claude < examples/review.json
+node src/cli.ts delegate consult --provider opencode < examples/review.json
 ```
 
 Each line is a separate example and can incur charges. The default for `delegate consult` and `/consult` is Codex. In the terminal, try `/consult --provider claude What is the net change from 7 additions and 2 removals?` to ask once without changing session settings. The analogous `/consult --provider opencode` selects OpenCode. The session command `/provider` and CLI commands `ask` and `swarm` accept `flash`, `codex`, `claude` and `opencode`. Direct Flash remains multilingual and is the default for ordinary input.
@@ -36,4 +36,4 @@ On Linux and Node 22.23.4, each CLI answered the same short question five times 
 
 This measures local overhead on one host. It excludes real inference, network latency and billed cost. The small timing difference between Codex and Claude Code cannot establish a winner. Direct Flash avoids the extra OpenCode startup when both routes would ask Flash the same question. They are not independent model votes.
 
-Run `node --test test/cli.test.mjs test/consult.test.mjs` to check the protocol fixtures offline. These tests use synthetic executables and do not reproduce the timing table. To compare real reviewers, freeze a set of document questions and answer keys, randomize the order, then compare verified success, corrections, regressions, time to acceptance and billed cost per accepted result.
+Run `node --test test/cli.test.ts test/consult.test.ts` to check the protocol fixtures offline. These tests use synthetic executables and do not reproduce the timing table. To compare real reviewers, freeze a set of document questions and answer keys, randomize the order, then compare verified success, corrections, regressions, time to acceptance and billed cost per accepted result.

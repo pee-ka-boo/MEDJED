@@ -7,7 +7,7 @@ This is the detailed companion to the README: terminal keys and commands, the no
 ## Terminal
 
 ```sh
-node src/cli.mjs
+node src/cli.ts
 ```
 
 The terminal starts with provider `flash`, Swarm off and width 2. Plain input goes to the selected provider when Swarm is off; `/swarm` splits only the current input at `||`.
@@ -45,17 +45,17 @@ Optional labels at the start of a `/swarm` question (`[Group/Name] prompt`) stay
 
 ### Demo plans
 
-`/demo 0` and `/demo 80` read the same four records. A small cost model selects one bundle for cheap reads and bounded parallelism for simulated waits. The terminal's `/width` (default 2) caps the plan; the CLI `demo` command defaults to width 4. The estimated setup and dispatch costs are illustrative (5 ms and 3 ms in `src/demo.mjs`). Live questions use the split you specify. The demo makes zero provider calls.
+`/demo 0` and `/demo 80` read the same four records. A small cost model selects one bundle for cheap reads and bounded parallelism for simulated waits. The terminal's `/width` (default 2) caps the plan; the CLI `demo` command defaults to width 4. The estimated setup and dispatch costs are illustrative (5 ms and 3 ms in `src/demo.ts`). Live questions use the split you specify. The demo makes zero provider calls.
 
 ## Non-interactive CLI
 
-`node src/cli.mjs --help` lists the commands.
+`node src/cli.ts --help` lists the commands.
 
 ```sh
-node src/cli.mjs ask "Explain a stable sort in one paragraph."
-node src/cli.mjs swarm --concurrency 2 --max-calls 3 --timeout 90000 < examples/review.json
-node src/cli.mjs delegate consult < examples/review.json
-node src/cli.mjs demo --wait 0
+node src/cli.ts ask "Explain a stable sort in one paragraph."
+node src/cli.ts swarm --concurrency 2 --max-calls 3 --timeout 90000 < examples/review.json
+node src/cli.ts delegate consult < examples/review.json
+node src/cli.ts demo --wait 0
 ```
 
 Use `--provider flash|codex|claude|opencode` with `ask` or `swarm`. The `delegate consult` command accepts `codex`, `claude` or `opencode`. Set limits with `--concurrency 1..8`, `--max-calls 1..32` and `--timeout 1..900000` (ms). `demo` accepts `--wait 0` or `--wait 80`. Use stdin for plan input and for material you want to keep out of process arguments. Prerequisite replies are untrusted data. Review any final prose before using it.
@@ -130,16 +130,17 @@ Estimates may differ from provider billing at boundaries. The estimated subtotal
 
 ## Release checks and CI
 
-The npm lockfile contains only this package. [CI](../.github/workflows/pages.yml) tests the terminal and experiment, verifies the OSV-Scanner binary digest, and scans the repository including pinned GitHub Actions before deploying the static site. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
+The npm lockfile pins only development tooling: TypeScript 7.0.2 and the Node.js type definitions with their packages. There are no runtime dependencies. [CI](../.github/workflows/pages.yml) verifies the OSV-Scanner binary digest and scans the repository including pinned GitHub Actions before installing development dependencies with `npm ci --ignore-scripts`, running `npm run typecheck`, and then running the tests and experiment; it deploys the static site afterwards. Run `osv-scanner scan source --recursive --x-plugins github/actions --all-vulns .` with OSV-Scanner 2.8.1. External runtimes and provider software are installed separately.
 
 Local reproduction:
 
 ```sh
-node --test
-node bench/summary.mjs web/data/*.json
-node bench/run.mjs --quick
-node bench/run.mjs > run.json
-node bench/summary.mjs run.json
+npm run typecheck
+node --test "test/**/*.test.ts"
+node bench/summary.ts web/data/*.json
+node bench/run.ts --quick
+node bench/run.ts > run.json
+node bench/summary.ts run.json
 ```
 
 ## License

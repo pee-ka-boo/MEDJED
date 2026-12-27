@@ -3,12 +3,12 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { parseEvents } from '../src/codex.mjs'
+import { parseEvents } from '../src/codex.ts'
 
-const message = (text, phase) => ({ type: 'item.completed', item: { type: 'agent_message', text, phase } })
-const encode = (...events) => events.map(e => JSON.stringify(e)).join('\n')
+const message = (text: string, phase?: string) => ({ type: 'item.completed', item: { type: 'agent_message', text, phase } })
+const encode = (...events: unknown[]): string => events.map(e => JSON.stringify(e)).join('\n')
 const completed = { type: 'turn.completed', usage: { input_tokens: 7, cached_input_tokens: 3, output_tokens: 2 } }
 const final = message('blue', 'final_answer')
 const progress = message('working', 'commentary')
@@ -17,8 +17,8 @@ test('uses final Codex text, allows nonfatal notices and counts cached input onl
   const notice = { type: 'item.completed', item: { type: 'error' } }
   const result = parseEvents(encode(progress, notice, final, completed), 0)
   assert.equal(result.text, 'blue')
-  assert.equal(result.usage.input, 7)
-  assert.equal(result.usage.output, 2)
+  assert.equal(result.usage?.input, 7)
+  assert.equal(result.usage?.output, 2)
   assert.equal(result.truncated, false)
   assert.equal(parseEvents(encode(message('legacy'), completed), 0).text, 'legacy')
 })
@@ -32,10 +32,10 @@ test('process success cannot mask fatal, incomplete or malformed streams', () =>
   assert.throws(() => parseEvents(encode(final, completed), 1))
 })
 
-const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url))
+const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url))
 
 // The child can resolve only this fixture on PATH. It has no provider configuration.
-function fixture(t, install = true) {
+function fixture(t: TestContext, install = true) {
   const root = mkdtempSync(join(tmpdir(), 'medjed-cli-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   if (install) writeFileSync(join(root, 'codex'), '#!' + process.execPath + '\n' + [
@@ -55,7 +55,7 @@ function fixture(t, install = true) {
     'emit(' + JSON.stringify(completed) + ')',
   ].join('\n'), { mode: 0o700 })
 
-  return (args, input = '', status = 0) => {
+  return (args: string[], input = '', status = 0) => {
     const result = spawnSync(process.execPath, [cli, ...args], {
       cwd: root, env: { HOME: root, TMPDIR: root, PATH: root, FIXTURE_PARENT: 'parent' },
       input, encoding: 'utf8', timeout: 10000,
@@ -103,7 +103,7 @@ test('delegation rejects fatal and cut responses while retaining successful rows
   const batch = JSON.parse(child.stdout)
   assert.equal(batch.complete, false)
   assert.equal(batch.ok, false)
-  assert.deepEqual(batch.results.map(row => row.ok), [true,false,false])
+  assert.deepEqual(batch.results.map((row: { ok: boolean }) => row.ok), [true,false,false])
   assert.equal(batch.results[1].report, undefined)
   assert.equal(batch.results[2].truncated, true)
   assert.equal(batch.results[2].report.length, 12000)

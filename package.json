@@ -6,11 +6,16 @@
   "description": "A terminal harness for running dependent model calls with explicit limits and acceptance checks.",
   "license": "AGPL-3.0-or-later",
   "engines": { "node": ">=22.18" },
-  "bin": { "medjed": "src/cli.mjs" },
+  "bin": { "medjed": "./src/cli.ts" },
   "scripts": {
-    "start": "node src/cli.mjs",
-    "test": "node --test",
-    "study": "node bench/summary.mjs",
-    "bench": "node bench/run.mjs"
+    "start": "node src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "study": "node bench/summary.ts",
+    "bench": "node bench/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2"
   }
 }

@@ -3,17 +3,18 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { parseClaude, parseOpenCode, reviewers, workerFor } from '../src/consult.mjs'
-import { parseEvents } from '../src/codex.mjs'
-import { run } from '../src/swarm.mjs'
-import { command, newState } from '../src/ui/terminal.mjs'
+import { parseClaude, parseOpenCode, reviewers, workerFor } from '../src/consult.ts'
+import { parseEvents } from '../src/codex.ts'
+import { run } from '../src/swarm.ts'
+import { command, newState } from '../src/ui/terminal.ts'
 
 const claude = { type:'result', subtype:'success', is_error:false, stop_reason:'end_turn', num_turns:1,
   result:'Blue', usage:{ input_tokens:5, output_tokens:4, cache_creation_input_tokens:2, cache_read_input_tokens:3 } }
-const encode = (...events) => events.map(x => JSON.stringify(x)).join('\n')
-const event = (type, data={}) => ({ type, sessionID:'session', part:{ sessionID:'session', messageID:'message', ...data } })
+const encode = (...events: unknown[]): string => events.map(x => JSON.stringify(x)).join('\n')
+const event = (type: string, data: Record<string, unknown> = {}) =>
+  ({ type, sessionID:'session', part:{ sessionID:'session', messageID:'message', ...data } })
 const start = event('step_start')
 const first = event('text', { text:'Bl' })
 const last = event('text', { text:'ue' })
@@ -27,7 +28,8 @@ test('Claude result checks error, turn count, stop reason and cache accounting',
   assert.equal(parseClaude(encode({...claude,stop_reason:'max_tokens'}),0).truncated,true)
   for (const changes of [{is_error:true}, {num_turns:2}, {stop_reason:null}, {stop_reason:'tool_use'},
     {permission_denials:[{}]}, {subtype:'error_max_turns'}, {result:''}]) {
-    assert.throws(() => parseClaude(encode({...claude,...changes}),0),err=>err instanceof Error && 'usage' in err && err.usage?.output===4)
+    assert.throws(() => parseClaude(encode({...claude,...changes}),0), (err: unknown) =>
+      err instanceof Error && 'usage' in err && (err.usage as { output?: number } | undefined)?.output === 4)
   }
   assert.throws(() => parseClaude(encode(claude),1))
   assert.throws(() => parseClaude(encode(claude,claude),0))
@@ -66,7 +68,7 @@ test('invalid English input aborts the whole plan before dispatch, Flash stays m
   assert.equal(workerFor('flash').validatePrompt,undefined)
 })
 
-function fixture(t) {
+function fixture(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(),'medjed-headless-'))
   t.after(() => rmSync(root,{recursive:true,force:true}))
   for (const name of reviewers) {
@@ -91,10 +93,10 @@ function fixture(t) {
       'else console.log(body.includes("wrong language") ? output.replace("Blue","蓝色").replace("Bl","蓝色") : output)',
     ].join('\n'),{mode:0o700})
   }
-  return (name,prompt,status,extra=[]) => {
+  return (name: string, prompt: string, status: number, extra: string[] = []) => {
     const env = { HOME:root,TMPDIR:root,PATH:root,UNRELATED:'fixture',OPENAI_API_KEY:'fixture',
       ANTHROPIC_API_KEY:'fixture',DEEPSEEK_API_KEY:'fixture' }
-    const cli = fileURLToPath(new URL('../src/cli.mjs',import.meta.url))
+    const cli = fileURLToPath(new URL('../src/cli.ts',import.meta.url))
     const response = spawnSync(process.execPath,[cli,'delegate','consult','--provider',name,...extra], {
       cwd:root,env,input:JSON.stringify({questions:[{id:'one',prompt,expect:'Blue'},{id:'copy',prompt}]}),
       encoding:'utf8',timeout:5000,
@@ -129,7 +131,7 @@ test('timeouts and event limits release temporary working directories', t => {
 
 test('TUI one-off reviewer selection does not change the session provider or split a consultation', async () => {
   const state = newState()
-  const send = text => command(state,text,()=>{},new AbortController().signal,async () => ({text:'Blue'}))
+  const send = (text: string) => command(state,text,()=>{},new AbortController().signal,async () => ({text:'Blue'}))
   await send('/swarm on')
   await send('/consult --provider claude A || B')
   await send('/consult --provider opencode Question')

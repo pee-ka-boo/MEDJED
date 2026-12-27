@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
-import { activeGroups, command, fit, newState, render, wrap } from '../src/ui/terminal.mjs'
-import { split, wordmark } from '../src/ui/layout.mjs'
-import { flashUsage, money, windowAt } from '../src/flash.mjs'
-import { demo } from '../src/demo.mjs'
-import { run } from '../src/swarm.mjs'
+import { activeGroups, command, fit, newState, render, wrap, type State } from '../src/ui/terminal.ts'
+import { split, wordmark } from '../src/ui/layout.ts'
+import { flashUsage, money, windowAt } from '../src/flash.ts'
+import { demo } from '../src/demo.ts'
+import { run, type Worker, type WorkerReply } from '../src/swarm.ts'
 
-const send = (state, text, worker = async () => ({ text: 'ok' })) =>
+const send = (state: State, text: string, worker: Worker = async () => ({ text: 'ok' })) =>
   command(state, text, () => {}, new AbortController().signal, worker)
-const wall = text => Date.parse('2026-12-21T' + text + ':00+08:00')
+const wall = (text: string): number => Date.parse('2026-12-21T' + text + ':00+08:00')
 const counts = { prompt_tokens: 1000000, completion_tokens: 1000000, prompt_cache_hit_tokens: 500000, prompt_cache_miss_tokens: 500000 }
-const answer = hour => ({ text: 'yes', usage: flashUsage(counts, wall(hour)) })
+const answer = (hour: string): WorkerReply => ({ text: 'yes', usage: flashUsage(counts, wall(hour)) })
 
 test('Flash uses Beijing half-open peak intervals and excludes weekends and published holidays', () => {
   for (const time of ['09:00','11:59','14:00','17:59']) assert.equal(windowAt(wall(time)), 'peak')
@@ -35,7 +35,7 @@ test('2027 Flash rates exclude all holiday weekdays and weekend make-up shifts',
     assert.equal(windowAt(at.getTime()), peak ? 'peak' : 'idle', at.toISOString())
   }
   const rates = ['2026-12-31', '2027-01-01', '2027-01-04'].map(day =>
-    money(flashUsage(counts, Date.parse(day + 'T14:00:00+08:00')).units))
+    money(flashUsage(counts, Date.parse(day + 'T14:00:00+08:00'))!.units!))
   assert.deepEqual(rates, ['¥9.02', '¥4.51', '¥9.02'])
 })
 
@@ -48,15 +48,15 @@ test('each call contributes once, including a failed check across different rate
   assert.equal(batch.usage.input, 2000000)
   assert.equal(money(batch.usage.idleUnits), '¥4.51')
   assert.equal(money(batch.usage.peakUnits), '¥9.02')
-  assert.equal(flashUsage({ ...counts, prompt_cache_hit_tokens: undefined }, wall('10:00')).units, undefined)
-  assert.equal(flashUsage({ ...counts, prompt_cache_hit_tokens: 9 }, wall('10:00')).units, undefined)
+  assert.equal(flashUsage({ ...counts, prompt_cache_hit_tokens: undefined }, wall('10:00'))?.units, undefined)
+  assert.equal(flashUsage({ ...counts, prompt_cache_hit_tokens: 9 }, wall('10:00'))?.units, undefined)
   assert.equal(flashUsage({}, wall('10:00')), undefined)
-  assert.equal(flashUsage(counts, NaN).units, undefined)
+  assert.equal(flashUsage(counts, NaN)?.units, undefined)
 })
 
 test('only active workers count, named groups do not leak after a session switch', async () => {
   const s = newState()
-  const first = Promise.withResolvers()
+  const first = Promise.withResolvers<WorkerReply>()
   const batch = send(s, '/swarm [Docs/Style] read || [Docs/Cover] read || [QA/Check] inspect', () => first.promise)
   assert.deepEqual([...activeGroups(s.jobs)], [['QA',['Check']],['Docs',['Style']]])
   assert(![...activeGroups(s.jobs).values()].flat().includes('Cover'))
