@@ -498,7 +498,7 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4p
 }
 .arch-node strong { display: block; font-size: var(--fs-meta); }
 .arch-node span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: var(--fs-label); }
-.arch-node.check { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.arch-node.check { background: var(--gold); border-color: var(--gold); color: var(--on-accent); }
 .arch-node.check span { color: color-mix(in srgb, var(--on-accent) 82%, transparent); }
 .arch-node.dotted { border: 1px dashed color-mix(in srgb, var(--muted) 60%, var(--rule)); background: transparent; color: var(--muted); }
 .arch-workers { flex: 1; display: grid; gap: 0.4rem; }

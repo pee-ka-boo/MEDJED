@@ -44,6 +44,6 @@ Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast
 - Body links are underlined as well as colored. The hero eyebrow is gold text on the page background (9.3:1); the primary button pairs the gold fill with `--on-accent` text (9.3:1), never white. Secondary buttons and form controls use `--rule-strong` for their boundary.
 - Gold is restrained and never carries status: the hero eyebrow, the primary call to action, the wordmark and the terminal prompt marker. It is not mixed into navy surfaces and never pairs light text with a gold fill.
 - The study's headline result (`48.4% less time`) is gold text on the panel; the baseline bar stays neutral so gold marks the result, not the reference.
-- The architecture's checked box stays solid blue and dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.
+- The architecture's checked box is gold with `--on-accent` text; dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.
 - Status uses text labels and glyphs as well as color; color is never the only signal.
 - README images retain light and dark logo variants for GitHub's own theme; the website itself loads only the dark variants.
