@@ -35,6 +35,7 @@ export interface Question {
   expect?: string
   group?: string
   name?: string
+  optional?: boolean
 }
 
 /** A validated question with normalized prerequisites. */
@@ -49,6 +50,7 @@ export interface RowEvent {
   group?: string
   error?: string
   reusedFrom?: string
+  optional?: boolean
 }
 
 export interface ResultRow extends RowEvent {
@@ -61,6 +63,7 @@ export interface ResultRow extends RowEvent {
 
 export interface BatchUsage {
   priced: number
+  unpriced: number
   peakUnits: number
   idleUnits: number
   calls: number

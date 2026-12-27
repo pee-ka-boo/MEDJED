@@ -12,6 +12,7 @@ export interface SessionUsage {
   input: number
   output: number
   unknown: number
+  unpriced: number
   priced: number
   peakUnits: number
   idleUnits: number
@@ -30,6 +31,7 @@ export interface Job {
   status: string
   error?: string
   reusedFrom?: string
+  provider?: string
 }
 
 export interface State {
@@ -108,7 +110,13 @@ const dim = (text: string): string => tone('38;5;245', text)
 const accent = (text: string): string => tone('1;38;5;173', text)
 const tabs = ['Todo', 'Agents', 'Groups', 'Usage']
 
-const emptyUsage = (): SessionUsage => ({ calls: 0, reused: 0, input: 0, output: 0, unknown: 0, priced: 0, peakUnits: 0, idleUnits: 0 })
+const emptyUsage = (): SessionUsage => ({
+  calls: 0, reused: 0, input: 0, output: 0, unknown: 0, unpriced: 0,
+  priced: 0, peakUnits: 0, idleUnits: 0,
+})
+
+const providerBadge = (provider?: string): string =>
+  provider === undefined || provider === '' ? '' : ' [' + provider.charAt(0).toUpperCase() + provider.slice(1) + ']'
 
 export function activeGroups(jobs: readonly Job[]): Map<string, string[]> {
   const groups = new Map<string, string[]>()
@@ -147,7 +155,7 @@ function sidebar(s: State, width: number, height: number): string[] {
   } else if (s.tab === 1) {
     body.push(s.all ? 'All recent jobs' : 'Work in progress', '')
     for (const job of [...jobs].sort((a,b) => Number(!!a.error) - Number(!!b.error))) {
-      body.push('#' + job.turn + ' ' + (job.name || job.id) + ' · ' + job.status)
+      body.push('#' + job.turn + providerBadge(job.provider) + ' ' + (job.name || job.id) + ' · ' + job.status)
       if (job.error) body.push(job.error)
       if (job.reusedFrom) body.push('↳ reused ' + job.reusedFrom)
     }
@@ -163,9 +171,9 @@ function sidebar(s: State, width: number, height: number): string[] {
     for (const [provider, u] of Object.entries(s.usage)) {
       body.push(provider.toUpperCase() + '   /   session', 'Calls        ' + u.calls, 'Reused       ' + u.reused,
         'Known input  ' + u.input, 'Known output ' + u.output, 'Unmetered    ' + u.unknown)
+      if (u.unpriced) body.push('Unpriced     ' + u.unpriced)
       if (u.priced) body.push('Est. CNY     ' + money(u.peakUnits + u.idleUnits),
         'Peak         ' + money(u.peakUnits), 'Off-peak     ' + money(u.idleUnits))
-      if (u.calls > u.priced) body.push('Unpriced     ' + (u.calls - u.priced))
       body.push('')
     }
     body.push('LOCAL', 'Demo runs    ' + s.local)
@@ -276,7 +284,10 @@ export async function command(s: State, input: string, redraw: () => void, signa
   const options: RunOptions = { signal, concurrency: s.width, onChange(row: RowEvent) {
     if (s.jobs !== session) return
     const existing = s.jobs.find(job => job.turn === turn && job.id === row.id)
-    const job: Job = { turn, group: row.group || group, name: row.name, id: row.id, status: row.status, error: row.error, reusedFrom: row.reusedFrom }
+    const job: Job = {
+      turn, group: row.group || group, name: row.name, id: row.id, status: row.status,
+      error: row.error, reusedFrom: row.reusedFrom, provider: local ? 'local' : source,
+    }
     if (existing) Object.assign(existing, job)
     else s.jobs.unshift(job)
     redraw()

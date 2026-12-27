@@ -120,3 +120,14 @@ test('a tight demo call budget keeps all four documents in a single bundle', asy
   assert.equal(batch.usage.calls, 1)
   assert(batch.verified)
 })
+
+test('usage sidebar counts Claude calls and the agents tab marks the provider', async () => {
+  const s = newState()
+  await send(s, '/consult --provider claude Is the layout legible?')
+  assert.equal(s.usage.claude.calls, 1)
+  assert.equal(s.usage.claude.input, 0)
+  const usage = stripVTControlCharacters(render({ ...s, tab: 3, focus: true, panel: true }, 120, 40))
+  assert.match(usage, /CLAUDE\s+\/\s+session/)
+  const agents = stripVTControlCharacters(render({ ...s, tab: 1, focus: true, panel: true, all: true }, 120, 40))
+  assert.match(agents, /\[Claude\]/)
+})

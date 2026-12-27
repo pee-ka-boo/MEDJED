@@ -5,6 +5,8 @@ export type {
   BatchResult, BatchUsage, ParsedAnswer, Question, ResultRow, RowEvent, RunOptions, Task, Usage, Worker, WorkerReply,
 } from './types.ts'
 
+type Outcome = { answer: WorkerReply } | { error: string; cancelled?: boolean }
+
 // An explicit dependency graph keeps the cost of a plan visible before dispatch.
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message)
@@ -21,11 +23,12 @@ function validate(questions: readonly Question[]): Task[] {
   for (const task of questions) {
     check(task && typeof task.id === 'string' && /^[\w.-]{1,64}$/.test(task.id) && !tasks.has(task.id),
       'Use unique IDs of 1–64 letters, digits, dots, underscores or hyphens')
-    check(Object.keys(task).every(key => ['id','prompt','revision','dependsOn','expect','group','name'].includes(key)),
+    check(Object.keys(task).every(key => ['id','prompt','revision','dependsOn','expect','group','name','optional'].includes(key)),
       'Unsupported question field for ' + task.id)
     check(typeof task.prompt === 'string' && task.prompt.trim() && task.prompt.length <= 32768, 'Invalid prompt')
     check(task.revision === undefined || (typeof task.revision === 'string' && task.revision.length <= 256), 'Invalid revision')
     check(task.expect === undefined || (typeof task.expect === 'string' && task.expect.trim()), 'Invalid expected answer')
+    check(task.optional === undefined || typeof task.optional === 'boolean', 'Invalid optional flag')
     for (const label of [task.group, task.name]) {
       check(label === undefined || typeof label === 'string' && label.trim() && label.length <= 64 &&
         !/[\p{Cc}\p{Bidi_Control}]/u.test(label), 'Invalid group or task name')
@@ -33,6 +36,13 @@ function validate(questions: readonly Question[]): Task[] {
     const deps = task.dependsOn === undefined ? [] : task.dependsOn
     check(Array.isArray(deps) && new Set(deps).size === deps.length, 'Invalid prerequisites')
     tasks.set(task.id, { ...task, dependsOn: deps })
+  }
+  check([...tasks.values()].some(task => !task.optional), 'Supply at least one required question')
+  for (const task of tasks.values()) {
+    if (task.optional) continue
+    for (const input of task.dependsOn) {
+      check(tasks.get(input)?.optional !== true, 'Required question ' + task.id + ' cannot depend on optional prerequisite ' + input)
+    }
   }
   const ready = new Set<string>()
   function visit(id: string, path: Set<string>): void {
@@ -57,7 +67,7 @@ function assess(id: string, answer: WorkerReply, expect: string | undefined): Re
 }
 
 interface CacheEntry {
-  request: Promise<{ answer: WorkerReply } | { error: string }>
+  request: Promise<Outcome>
   id: string
 }
 
@@ -71,21 +81,49 @@ export async function run(questions: readonly Question[], worker: Worker, {
   integer(maxCalls, 32, 'Call budget')
   integer(timeout, 900000, 'Deadline in ms')
   const started = performance.now()
-  const controller = new AbortController()
-  const stop = () => controller.abort(new Error('Cancelled'))
-  const deadline = () => controller.abort(new Error('Batch deadline exceeded'))
+  const batch = new AbortController()
+  let notifyStop!: () => void
+  const stopPromise = new Promise<'stopped'>(resolve => { notifyStop = () => resolve('stopped') })
+  let stopNotified = false
+  const signalStop = (): void => {
+    if (stopNotified) return
+    stopNotified = true
+    notifyStop()
+  }
+  const stop = (): void => {
+    if (!batch.signal.aborted) batch.abort(new Error('Cancelled'))
+    signalStop()
+  }
+  const deadline = (): void => {
+    if (!batch.signal.aborted) batch.abort(new Error('Batch deadline exceeded'))
+    signalStop()
+  }
   const timer = setTimeout(deadline, timeout)
   if (signal?.aborted) stop()
   else signal?.addEventListener('abort', stop, { once: true })
-  const pending = new Set<Task>(tasks)
+  const requiredIds = new Set(tasks.filter(task => !task.optional).map(task => task.id))
+  // Required work is admitted before optional branches; plan order is preserved inside each group.
+  const pending = new Set<Task>([...tasks.filter(task => !task.optional), ...tasks.filter(task => task.optional)])
   const done = new Map<string, ResultRow>()
   const cache = new Map<string, CacheEntry>()
-  const running = new Set<Promise<unknown>>()
-  const usage: BatchUsage = { priced: 0, peakUnits: 0, idleUnits: 0, calls: 0, reused: 0, peak: 0, input: 0, output: 0, unknown: 0 }
+  const running = new Set<Promise<Outcome>>()
+  const inFlight = new Set<string>()
+  const optionalControllers = new Set<AbortController>()
+  let optionalCut = false
+  const usage: BatchUsage = {
+    priced: 0, unpriced: 0, peakUnits: 0, idleUnits: 0, calls: 0, reused: 0,
+    peak: 0, input: 0, output: 0, unknown: 0,
+  }
+  const requiredUnstarted = (): number => {
+    let count = 0
+    for (const id of requiredIds) if (!done.has(id) && !inFlight.has(id)) count++
+    return count
+  }
   function update<T extends RowEvent>(task: Task, result: T): T {
     const row: T & RowEvent = { ...result }
     if (task.name) row.name = task.name
     if (task.group) row.group = task.group
+    if (task.optional) row.optional = true
     onChange(row)
     return row
   }
@@ -96,32 +134,72 @@ export async function run(questions: readonly Question[], worker: Worker, {
     finish(task, { id: task.id, ok: false, complete: false, verified: false, status, error })
   }
   function launch(task: Task, prompt: string, key: string): CacheEntry {
-    const request = (async (): Promise<{ answer: WorkerReply } | { error: string }> => {
+    const call = new AbortController()
+    let notifyCallStop!: () => void
+    const callStopped = new Promise<'stopped'>(resolve => { notifyCallStop = () => resolve('stopped') })
+    let callStopNotified = false
+    const signalCallStop = (): void => {
+      if (callStopNotified) return
+      callStopNotified = true
+      notifyCallStop()
+    }
+    const abortCall = (reason: unknown): void => {
+      if (!call.signal.aborted) call.abort(reason)
+      signalCallStop()
+    }
+    call.signal.addEventListener('abort', signalCallStop, { once: true })
+    const onBatchAbort = (): void => abortCall(batch.signal.reason)
+    if (batch.signal.aborted) onBatchAbort()
+    else batch.signal.addEventListener('abort', onBatchAbort, { once: true })
+    if (task.optional) optionalControllers.add(call)
+    inFlight.add(task.id)
+    const request = (async (): Promise<Outcome> => {
       usage.calls++
       usage.peak = Math.max(usage.peak, running.size + 1)
       let counts: Usage | undefined
-      try {
-        const answer = await worker(prompt, controller.signal)
-        counts = answer.usage
-        return { answer }
-      } catch (error) {
-        counts = (error as { usage?: Usage } | undefined)?.usage
-        return { error: (error as Error | undefined)?.message || 'Worker failed' }
-      } finally {
-        const input = counts?.input
-        const output = counts?.output
-        if (input !== undefined && output !== undefined &&
-            Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
-          usage.input += input
-          usage.output += output
-          const units = counts?.units
-          const rate = counts?.window
-          if (units !== undefined && Number.isSafeInteger(units) && units >= 0 && (rate === 'peak' || rate === 'idle')) {
-            usage.priced++
-            usage[rate === 'peak' ? 'peakUnits' : 'idleUnits'] += units
-          }
-        } else usage.unknown++
+      let outcome: Outcome
+      // Even a worker that ignores AbortSignal cannot hold the batch past its
+      // deadline: the stop promise resolves independently of worker cooperation.
+      const invocation = Promise.resolve().then(() => worker(prompt, call.signal))
+      const result = invocation.then(
+        answer => ({ kind: 'answer' as const, answer }),
+        (error: unknown) => ({ kind: 'error' as const, error }),
+      )
+      const raced = await Promise.race([
+        result,
+        callStopped.then(() => ({ kind: 'stopped' as const })),
+        stopPromise.then(() => ({ kind: 'stopped' as const })),
+      ])
+      if (raced.kind === 'stopped') {
+        const reason = (call.signal.aborted ? call.signal.reason : batch.signal.reason) as Error | undefined
+        outcome = { error: reason?.message || 'Cancelled', cancelled: true }
+      } else if (raced.kind === 'answer') {
+        counts = raced.answer.usage
+        outcome = { answer: raced.answer }
+      } else {
+        const failure = raced.error as { usage?: Usage; message?: string } | undefined
+        counts = failure?.usage
+        outcome = { error: failure?.message || 'Worker failed' }
       }
+      // Late fulfillment/rejection is already observed by `result`; it never
+      // reopens this outcome or mutates the finalized batch decision.
+      const input = counts?.input
+      const output = counts?.output
+      if (input !== undefined && output !== undefined &&
+          Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0) {
+        usage.input += input
+        usage.output += output
+        const units = counts?.units
+        const rate = counts?.window
+        if (units !== undefined && Number.isSafeInteger(units) && units >= 0 && (rate === 'peak' || rate === 'idle')) {
+          usage.priced++
+          usage[rate === 'peak' ? 'peakUnits' : 'idleUnits'] += units
+        } else usage.unpriced++
+      } else usage.unknown++
+      batch.signal.removeEventListener('abort', onBatchAbort)
+      optionalControllers.delete(call)
+      inFlight.delete(task.id)
+      return outcome
     })()
     running.add(request)
     request.then(() => running.delete(request))
@@ -132,13 +210,27 @@ export async function run(questions: readonly Question[], worker: Worker, {
   try {
     for (const task of tasks) update(task, { id: task.id, status: 'queued' })
     while (pending.size || running.size) {
+      if (!optionalCut && [...requiredIds].every(id => done.has(id))) {
+        optionalCut = true
+        const reason = 'Optional work cancelled after required tasks settled'
+        for (const task of [...pending]) {
+          if (!task.optional) continue
+          reject(task, reason, 'cancelled')
+          pending.delete(task)
+        }
+        for (const controller of [...optionalControllers]) {
+          if (!controller.signal.aborted) controller.abort(new Error(reason))
+        }
+      }
       let changed = false
       for (const task of pending) {
         if (performance.now() - started >= timeout) deadline()
         const { id, dependsOn, revision = '' } = task
         const inputs = dependsOn.map(dep => done.get(dep))
-        if (controller.signal.aborted) {
-          reject(task, (controller.signal.reason as Error).message, 'cancelled')
+        if (batch.signal.aborted) {
+          reject(task, (batch.signal.reason as Error).message, 'cancelled')
+        } else if (optionalCut && task.optional) {
+          reject(task, 'Optional work cancelled after required tasks settled', 'cancelled')
         } else if (inputs.some(row => row !== undefined && !row.ok)) {
           reject(task, 'Prerequisite failed', 'skipped')
         } else if (inputs.some(row => row === undefined)) {
@@ -154,14 +246,15 @@ export async function run(questions: readonly Question[], worker: Worker, {
           else if (prompt.length > 65536) reject(task, 'Combined input too large')
           else if (usage.calls >= maxCalls) reject(task, 'Call budget exhausted', 'skipped')
           else if (running.size >= concurrency) continue
+          else if (task.optional && usage.calls + requiredUnstarted() >= maxCalls) continue
           else entry = launch(task, prompt, key)
           if (entry) {
             const current = entry
             update(task, current.id === id ? { id, status: 'running' } : { id, status: 'reused', reusedFrom: current.id })
             current.request.then(outcome => {
               if (performance.now() - started >= timeout) deadline()
-              if (controller.signal.aborted) return reject(task, (controller.signal.reason as Error).message, 'cancelled')
-              if ('error' in outcome) return reject(task, outcome.error)
+              if (batch.signal.aborted) return reject(task, (batch.signal.reason as Error).message, 'cancelled')
+              if ('error' in outcome) return reject(task, outcome.error, outcome.cancelled ? 'cancelled' : 'failed')
               try {
                 const row = assess(id, outcome.answer, task.expect)
                 finish(task, current.id === id ? row : { ...row, reusedFrom: current.id })
@@ -176,8 +269,9 @@ export async function run(questions: readonly Question[], worker: Worker, {
       else await Promise.race(running)
     }
     const results = tasks.map(task => done.get(task.id)!)
-    return { ok: results.every(r => r.ok), complete: results.every(r => r.complete),
-      verified: results.every(r => r.verified === true), elapsedMs: Math.round(performance.now() - started),
+    const required = results.filter(row => !row.optional)
+    return { ok: required.every(r => r.ok), complete: required.every(r => r.complete),
+      verified: required.every(r => r.verified === true), elapsedMs: Math.round(performance.now() - started),
       usage, results }
   } finally {
     clearTimeout(timer)

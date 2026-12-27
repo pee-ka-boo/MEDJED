@@ -79,27 +79,28 @@ Input is a JSON object with one field, `questions`; any other top-level field is
 | `expect` | no | Non-empty expected text, compared after trimming. |
 | `revision` | no | String up to 256 characters. A cache key; it never retrieves evidence by itself. |
 | `name`, `group` | no | Labels up to 64 characters, without control or bidi characters. |
+| `optional` | no | Boolean. Optional branches run only with spare concurrency and budget; required work is admitted first. A required row may not depend on an optional prerequisite. |
 
 Unknown row fields are rejected. The rendered prompt plus its prerequisite replies must stay within 65,536 characters; longer combined input fails that row.
 
 ## Scheduling, reuse and limits
 
-The scheduler checks the graph before dispatch. Independent questions fill open slots immediately. Exact matches of the rendered prompt and revision share one result within the batch, including in-flight work; each consumer evaluates its own `expect` check. Supply the relevant evidence in the prompt and change its revision when it changes.
+The scheduler checks the graph before dispatch. Independent required questions fill open slots immediately; optional branches use spare slots without reserving calls needed by unstarted required work. Exact matches of the rendered prompt and revision share one result within the batch, including in-flight work; each consumer evaluates its own `expect` check. Supply the relevant evidence in the prompt and change its revision when it changes.
 
-Failure blocks descendants while unrelated work continues. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call. MEDJED never adds votes, retries or selection calls. A CLI can retry internally.
+Failure blocks descendants while unrelated work continues. When all required rows settle, pending and running optional branches are cancelled so a slow comparison cannot delay the required decision. A worker that ignores its abort signal cannot hold the batch past the deadline; late results are ignored. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call. MEDJED never adds votes, retries or selection calls. A CLI can retry internally.
 
 ## Results and exit codes
 
 | Field | Meaning |
 | --- | --- |
-| `ok` | True when every row is ok: no missing result, truncation, provider failure or failed declared check. Unchecked prose still needs review. |
-| `complete` | True when every row produced a full, nonempty reply without detected truncation. A wrong answer can be complete. |
-| `verified` | True only when every row has `verified: true`. |
+| `ok` | True when every required row is ok: no missing result, truncation, provider failure or failed declared check. Optional failures are reported without failing this decision. Unchecked prose still needs review. |
+| `complete` | True when every required row produced a full, nonempty reply without detected truncation. A wrong answer can be complete. |
+| `verified` | True only when every required row has `verified: true`. |
 | `elapsedMs` | Wall time for the batch. |
 | `usage` | Counters described below. |
 | `results` | Rows in plan order. |
 
-The CLI adds `provider`; the demo also returns `plan` (`mode`, `width`, `estimateMs`). Row fields are `id`, `ok`, `status` (`completed`, `failed`, `skipped` or `cancelled`), `complete`, `verified`, `report` (reply text, when any), `truncated`, `error` (for failed rows) and optional `name`, `group` and `reusedFrom`.
+The CLI adds `provider`; the demo also returns `plan` (`mode`, `width`, `estimateMs`). Row fields are `id`, `ok`, `status` (`completed`, `failed`, `skipped` or `cancelled`), `complete`, `verified`, `report` (reply text, when any), `truncated`, `error` (for failed rows) and optional `name`, `group`, `reusedFrom` and `optional` (true on optional branches).
 
 Row-level `verified` is `null` without an `expect` check, `true` or `false` with one, and `false` for rows that never produced an answer (failed, skipped or cancelled). A truncated unchecked row reports `verified: null`. A batch needs every row checked and passing.
 
@@ -109,8 +110,9 @@ Row-level `verified` is `null` without an `expect` check, `true` or `false` with
 | `reused` | Rows served by an exact cache match within the batch. |
 | `peak` | Observed peak concurrency. |
 | `input`, `output` | Reported input and output tokens. |
-| `unknown` | Calls whose usage was not reported completely. |
-| `priced`, `peakUnits`, `idleUnits` | Flash price coverage and integer 10^-8 CNY subtotals for peak and off-peak windows. |
+| `unknown` | Calls whose token counts were not reported completely. |
+| `unpriced` | Calls with complete token counts but no usable rate window or price units. |
+| `priced`, `peakUnits`, `idleUnits` | Flash price coverage and integer 10^-8 CNY subtotals for peak and off-peak windows. `priced + unpriced + unknown` equals `calls`. |
 
 Exit codes are `0` for an OK batch, `1` for a failed batch, `2` for invalid input and `130` for an interrupted batch.
 

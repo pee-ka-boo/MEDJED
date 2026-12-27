@@ -16,6 +16,8 @@ test('rejects invalid graphs and limits before making any calls', async () => {
     [task('a'), task('b', { dependsOn: ['a','a'] })],
     [task('a', { prompt: ' ' })], [task('a', { prompt: 'a'.repeat(32769) })],
     [task('a', { expect: '' })], [task('a', { revision: 2 })], [task('a', { typo: 'unexpected' })],
+    [task('a', { optional: true })], [task('a', { optional: 'yes' })],
+    [task('a'), task('b', { optional: true, dependsOn: ['a'] }), task('c', { dependsOn: ['b'] })],
   ]) await assert.rejects(run(tasks, worker), TypeError)
   for (const limits of [{ concurrency: 9 }, { concurrency: 1.5 }, { maxCalls: 0 }, { timeout: -1 }]) {
     await assert.rejects(run([task('a')], worker, limits), TypeError)
@@ -127,6 +129,8 @@ test('a failed call is charged once, partial counts stay unknown and reuse consu
   assert.equal(batch.usage.calls, 2)
   assert.equal(batch.usage.reused, 1)
   assert.equal(batch.usage.unknown, 1)
+  assert.equal(batch.usage.unpriced, 1)
+  assert.equal(batch.usage.priced, 0)
   assert.equal(batch.usage.input, 9)
   assert.equal(batch.usage.output, 3)
   assert.equal(batch.results[2].status, 'skipped')
@@ -156,6 +160,73 @@ test('one deadline covers all running and queued work', async () => {
   }, { concurrency: 2, timeout: 40 })
   assert.equal(batch.usage.calls, 2)
   assert(batch.results.every(row => row.status === 'cancelled' && /deadline/i.test(row.error!)))
+})
+
+test('a worker that ignores AbortSignal cannot hold the batch past its deadline', async () => {
+  const started = performance.now()
+  const batch = await run([task('a'), task('b'), task('c')], () => new Promise<never>(() => {}), {
+    concurrency: 2, timeout: 30,
+  })
+  assert(performance.now() - started < 1000)
+  assert.equal(batch.usage.calls, 2)
+  assert.equal(batch.usage.unknown, 2)
+  assert(batch.results.every(row => row.status === 'cancelled' && /deadline/i.test(row.error!)))
+})
+
+test('optional branches never fail required acceptance and are cancelled when required work settles', async () => {
+  const gate = Promise.withResolvers<void>()
+  const optionalStarted = Promise.withResolvers<void>()
+  const pending = run([
+    task('required', { expect: 'ok' }),
+    task('optional', { optional: true }),
+  ], async (prompt) => {
+    if (prompt === 'required') {
+      await gate.promise
+      return { text: 'ok' }
+    }
+    optionalStarted.resolve()
+    return await new Promise<never>(() => {})
+  }, { concurrency: 2, timeout: 2000 })
+  await optionalStarted.promise
+  gate.resolve()
+  const batch = await pending
+  assert.equal(batch.ok, true)
+  assert.equal(batch.complete, true)
+  assert.equal(batch.verified, true)
+  assert.equal(batch.usage.calls, 2)
+  assert.deepEqual(batch.results.map(row => [row.id, row.status, row.optional]), [
+    ['required', 'completed', undefined],
+    ['optional', 'cancelled', true],
+  ])
+  assert.match(batch.results[1].error!, /optional work cancelled/i)
+})
+
+test('an optional failure is reported without failing the required decision', async () => {
+  const batch = await run([
+    task('required', { expect: 'ok' }),
+    task('optional', { optional: true, expect: 'approved' }),
+  ], prompt => ({ text: prompt === 'required' ? 'ok' : 'rejected' }), { concurrency: 2 })
+  assert.equal(batch.ok, true)
+  assert.equal(batch.complete, true)
+  assert.equal(batch.verified, true)
+  assert.equal(batch.results[0].verified, true)
+  assert.equal(batch.results[1].verified, false)
+  assert.equal(batch.results[1].optional, true)
+})
+
+test('optional branches cannot consume calls reserved for unstarted required work', async () => {
+  const batch = await run([
+    task('after', { expect: 'A', dependsOn: ['start'] }),
+    task('start', { expect: 'S' }),
+    task('spare', { optional: true, expect: 'S' }),
+  ], prompt => ({ text: prompt.toUpperCase().charAt(0) }), { concurrency: 2, maxCalls: 2 })
+  assert.equal(batch.ok, true)
+  assert.equal(batch.usage.calls, 2)
+  assert.deepEqual(batch.results.map(row => [row.id, row.status]), [
+    ['after', 'completed'], ['start', 'completed'], ['spare', 'skipped'],
+  ])
+  assert.equal(batch.results[2].optional, true)
+  assert.match(batch.results[2].error!, /budget/i)
 })
 
 test('the local document example changes its plan without changing the verified facts', async () => {
