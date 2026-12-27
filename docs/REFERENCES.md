@@ -3,7 +3,7 @@
 ## Terminal design and attribution
 
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) provides the upstream harness context.
-- [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) by chimney is the source of the terminal layout lineage. The wordmark, split sizing and activity helpers in [layout.ts](../src/ui/layout.ts) are adapted under its [MIT license](../licenses/dsh-TUI.txt). MEDJED supplies its own runner, input handling, provider adapters, session state, experiment and website.
+- [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) by chimney is the upstream project; MEDJED is a secondary development of it. The terminal layout, wordmark geometry, split sizing and activity helpers are adapted under its [MIT license](../licenses/dsh-TUI.txt). MEDJED supplies its own runner, input handling, provider adapters, session state, experiment and website.
 - [dsh-std](https://github.com/T-Auto/dsh-std), [dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale) and [dsh-anchored-standard](https://github.com/xiaobright/dsh-anchored-standard) are related community projects for further reading.
 
 ## Contracts and evidence

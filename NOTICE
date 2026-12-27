@@ -13,7 +13,8 @@ asserted as a 7(b) term. Any copy or modified version you convey must preserve
 that copyright notice and its repository URL in the Appropriate Legal Notices
 of the conveyed work. No other additional terms are asserted under section 7.
 
-The terminal layout includes adaptations of dsh-TUI
-by chimney (ccch1mneyyy), distributed under the MIT license. The full
-copyright and permission notice is in licenses/dsh-TUI.txt. See
-docs/REFERENCES.md for provenance and further reading.
+MEDJED is a secondary development of dsh-TUI by chimney (ccch1mneyyy),
+distributed under the MIT license. The terminal layout and wordmark
+geometry include adaptations of dsh-TUI. The full copyright and
+permission notice is in licenses/dsh-TUI.txt. See docs/REFERENCES.md
+for provenance and further reading.

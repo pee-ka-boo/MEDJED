@@ -10,6 +10,9 @@
 <p align="center"><strong>Split work when it helps. Check it before it counts.</strong><br>
 Terminal orchestrator for Swarm workflows and Super-agent-style delegation.</p>
 
+<p align="center"><strong>Secondary development of <a href="https://github.com/ccch1mneyyy/dsh-TUI">dsh-TUI</a></strong><br>
+by chimney. The terminal layout and wordmark geometry are adapted under its MIT license; the scheduler, CLI, provider adapters, study and website are MEDJED's own.</p>
+
 <p align="center">
   <a href="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml"><img src="https://github.com/pee-ka-boo/MEDJED/actions/workflows/pages.yml/badge.svg?branch=main" alt="Verify and publish"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22.18%2B-3c873a" alt="Node.js 22.18+"></a>
@@ -134,4 +137,4 @@ These are synthetic scheduling timings from a four-document fixture on one host,
 
 Issues and pull requests welcome. Run `npm install` once to install the pinned TypeScript 7.0.2 compiler and Node.js types (the only development dependencies), then `npm run typecheck` and `npm test`. For timing claims, include raw output from `bench/run.ts`.
 
-Copyright (c) 2026 the medjed contributors. [AGPL-3.0-or-later](LICENSE) with the notice term in [NOTICE](NOTICE). The adapted terminal layout retains its [upstream MIT notice](licenses/dsh-TUI.txt).
+Copyright (c) 2026 the medjed contributors. [AGPL-3.0-or-later](LICENSE) with the notice term in [NOTICE](NOTICE). MEDJED is a secondary development of [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) and retains its [upstream MIT notice](licenses/dsh-TUI.txt).

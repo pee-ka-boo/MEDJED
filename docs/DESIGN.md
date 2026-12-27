@@ -42,7 +42,7 @@ Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast
 - Blue carries brand, links and selection on the website and accent emphasis in the terminal.
 - Focus rings use the brand gold so they stay visible around blue controls. The hero CTA is the one gold-filled control and uses ink text; gold is never a status fill.
 - Body links are underlined as well as colored. The hero eyebrow is gold text on the page background (9.3:1); the primary button pairs the gold fill with `--on-accent` text (9.3:1), never white. Secondary buttons and form controls use `--rule-strong` for their boundary.
-- Gold is restrained and never carries status: the hero eyebrow, the primary call to action, the wordmark, the terminal prompt marker, and a 2px top edge on the architecture cards. It is not mixed into navy surfaces and never pairs light text with a gold fill.
+- Gold is restrained and never carries status: the hero eyebrow, the primary call to action, the wordmark and the terminal prompt marker. It is not mixed into navy surfaces and never pairs light text with a gold fill.
 - The study's headline result (`48.4% less time`) is gold text on the panel; the baseline bar stays neutral so gold marks the result, not the reference.
 - The architecture's checked box stays solid blue and dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.
 - Status uses text labels and glyphs as well as color; color is never the only signal.

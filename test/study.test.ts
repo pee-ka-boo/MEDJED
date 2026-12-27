@@ -74,4 +74,7 @@ test('the website stays dark-only with canonical positioning and consultation co
   assert.match(page, /no automatic fallback/)
   assert.match(page, /character filter, not a full language detector/)
   assert(!existsSync(new URL('favicon.svg', site)))
+  assert.match(page, /Secondary development of <a href="https:\/\/github\.com\/ccch1mneyyy\/dsh-TUI">dsh-TUI<\/a>/)
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  assert.match(readme, /Secondary development of <a href="https:\/\/github\.com\/ccch1mneyyy\/dsh-TUI">dsh-TUI<\/a>/)
 })
