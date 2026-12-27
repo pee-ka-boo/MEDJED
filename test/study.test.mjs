@@ -16,6 +16,31 @@ test('all 840 measured batches support the published comparison and acceptance c
   }
 })
 
+test('the static study table matches the default dataset and comparator', () => {
+  const page = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')
+  const data = JSON.parse(readFileSync(new URL('../web/data/samples.json', import.meta.url)))
+  const arms = ['one_bundle', 'four_serial', 'four_width_two', 'four_width_four', 'eight_repeat_width_four']
+  const labels = ['One bundle', 'Four in series', 'Two at a time', 'Four at once', 'Eight, four at once']
+  const timings = data.timings['80']
+  const bundle = timings.one_bundle.median_ms
+  const rows = [...page.matchAll(
+    /<tr><th scope="row">([^<]+)<\/th><td class="bar-cell"><meter aria-hidden="true" value="([\d.]+)" min="0" max="800"><\/meter><\/td><td class="num">(\d+)<\/td><td class="delta">([^<]+)<\/td><\/tr>/g,
+  )]
+  assert.equal(rows.length, arms.length)
+  rows.forEach(([, label, meter, ms, delta], index) => {
+    const time = timings[arms[index]].median_ms
+    assert.equal(label, labels[index])
+    assert.equal(Number(meter), time)
+    assert.equal(Number(ms), Math.round(time))
+    if (index === 0) {
+      assert.equal(delta, 'baseline')
+    } else {
+      const change = (time / bundle - 1) * 100
+      assert.equal(delta, (change > 0 ? '+' : '−') + Math.abs(change).toFixed(1) + '%')
+    }
+  })
+})
+
 test('the website ships its assets and local targets', () => {
   const site = new URL('../web/',import.meta.url)
   const page = readFileSync(new URL('index.html',site),'utf8')

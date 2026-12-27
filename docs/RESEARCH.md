@@ -56,6 +56,8 @@ The scheduler enforces dependency order, exact reuse within a batch, a call ceil
 
 A live trial should freeze input revisions and acceptance tests, randomize strategy order, keep model budgets comparable and compare cost or delay at the same quality threshold. These offline timings cannot support model accuracy or billing claims.
 
+For real tasks, compare success at the same acceptance threshold. Track median and P95 time to a verified result, cost per success including retries, new facts, duplicate work and how often review spoils a correct answer.
+
 ## External evidence and its limits
 
 I searched OpenAlex for work on budgeted single versus multi-agent systems, software engineering, parallel latency and debate. I matched titles and identifiers against arXiv PDFs, including revised versions. The links pair the version used for the figures with its OpenAlex work record. A merged publication record can have a different DOI or publication date from the preprint. This is a targeted review of contrasting results. Citation counts and repository stars played no role.
