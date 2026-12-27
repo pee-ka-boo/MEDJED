@@ -91,14 +91,14 @@ Type `/demo 0`, then `/demo 80`. The first bundles four quick reads into one cal
 
 ## Study
 
-**Parallel work paid off when there was waiting to overlap.** We compared four parallel readers with one worker reading all four documents.
+**In an offline scheduling study, parallel work paid off when there was waiting to overlap.** We compared four parallel readers with one worker reading all four documents.
 
 | Public replication, median | One bundle | Four parallel | Change |
 | --- | ---: | ---: | ---: |
 | No added wait, run 1 / run 2 | 165 / 163 ms | 180 / 173 ms | 9.2% / 5.9% slower |
 | 80 ms per document, run 1 / run 2 | 484 / 485 ms | 258 / 256 ms | 46.8% / 47.3% faster |
 
-Simulated workers on one small task: results measure coordination overhead, not model quality or production speed. An earlier implementation showed the same pattern; the two studies cover [840 offline batches](docs/RESEARCH.md) with raw data in [`web/data/`](web/data). Reproduce with `node bench/summary.ts web/data/*.json` and `node bench/run.ts --quick`.
+Simulated workers on one small task: these are offline scheduling timings, not model quality or production speed. The original implementation showed the same pattern; see the [study and methods](docs/RESEARCH.md) and raw data in [`web/data/`](web/data). Reproduce with `node bench/summary.ts web/data/*.json` and `node bench/run.ts --quick`.
 
 ## Limits
 
