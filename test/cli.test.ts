@@ -23,6 +23,15 @@ test('uses final Codex text, allows nonfatal notices and counts cached input onl
   assert.equal(parseEvents(encode(message('legacy'), completed), 0).text, 'legacy')
 })
 
+test('transient reconnect notices do not fail a completed turn', () => {
+  const notice = { type: 'error', message: 'Reconnecting... 1/5' }
+  const result = parseEvents(encode(notice, final, completed), 0)
+  assert.equal(result.text, 'blue')
+  // A non-reconnect error stays fatal, and a notice followed by turn.failed still fails.
+  assert.throws(() => parseEvents(encode({ type: 'error', message: 'stream error: broken pipe' }, final, completed), 0))
+  assert.throws(() => parseEvents(encode(notice, { type: 'turn.failed' }), 0))
+})
+
 test('process success cannot mask fatal, incomplete or malformed streams', () => {
   for (const stream of [
     encode({ type: 'error' }, final, completed), encode(final, { type: 'turn.failed' }),

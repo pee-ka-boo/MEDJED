@@ -16,9 +16,14 @@ export interface CodexEvent {
   type?: string
   usage?: CodexUsage
   item?: CodexItem
+  message?: string
 }
 
 const NOTICE_ITEMS = ['agent_message', 'reasoning', 'error', 'todo_list']
+// Codex retries a dropped stream in place and emits top-level `error` notices
+// such as "Reconnecting... 1/5" while it does. Those notices are progress
+// updates, not turn failures; other top-level `error` events stay fatal.
+const RECONNECT_NOTICE = /^reconnecting\b/iu
 
 export function parseEvents(output: string, exit: number | null): ParsedAnswer {
   let text: unknown = ''
@@ -33,7 +38,11 @@ export function parseEvents(output: string, exit: number | null): ParsedAnswer {
     if (!event.type || completed) throw Error('Unexpected Codex event')
     const item = event.item
     if (item && !NOTICE_ITEMS.some(type => type === item.type)) failed = true
-    if (event.type === 'error' || event.type === 'turn.failed') failed = true
+    if (event.type === 'turn.failed') failed = true
+    else if (event.type === 'error') {
+      const notice = typeof event.message === 'string' ? event.message.trim() : ''
+      if (!RECONNECT_NOTICE.test(notice)) failed = true
+    }
     if (event.type === 'turn.completed' || event.type === 'turn.failed') {
       if (event.usage) usage = { input: event.usage.input_tokens, output: event.usage.output_tokens }
       completed = event.type === 'turn.completed'
