@@ -40,7 +40,9 @@ function fixture(t, install = true) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   if (install) writeFileSync(join(root, 'codex'), '#!' + process.execPath + '\n' + [
     'const { readFileSync } = require("node:fs")',
-    'const prompt = readFileSync(0, "utf8")',
+    'const body = readFileSync(0, "utf8")',
+    'if (!body.startsWith("Answer in English only.") || process.env.LANGUAGE !== "en") process.exit(9)',
+    'const prompt = JSON.parse(body.split("\\n").at(-1))',
     'const args = process.argv.slice(2)',
     'const required = ["exec", "--json", "--ephemeral", "--ignore-user-config", "--no-subagents", "--no-read-memories"]',
     'if (required.some(arg => !args.includes(arg)) || args.at(-1) !== "-") process.exit(10)',

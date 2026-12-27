@@ -15,7 +15,9 @@ const cases = arms.map((key, i) => ({ key, width: [1,1,2,4,4][i],
 const fixture = String.raw`
 import { readFileSync } from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
-const { docs, wait, fault } = JSON.parse(readFileSync(0, "utf8"))
+const request = readFileSync(0, "utf8")
+if (!request.startsWith("Answer in English only.")) throw Error("Missing consultation policy")
+const { docs, wait, fault } = JSON.parse(JSON.parse(request.split("\n").at(-1)))
 const pairs = {}
 for (const doc of docs) {
   if (wait) await delay(wait)

@@ -49,10 +49,21 @@ function assess(id, answer, expect) {
     report: text, truncated, ...(ok ? {} : { error: truncated ? 'Truncated answer' : 'Acceptance check failed' }) }
 }
 
+/**
+ * @typedef {{input: number, output: number, units?: number, window?: 'peak'|'idle'}} Usage
+ * @typedef {{text: string, truncated?: boolean, usage?: Usage}} Reply
+ * @typedef {((prompt: string, signal: AbortSignal) => Reply | Promise<Reply>) & {validatePrompt?: (prompt: string) => void}} Worker
+ * @param {Array<{id: string, prompt: string, revision?: string, dependsOn?: string[], expect?: string, group?: string, name?: string}>} questions
+ * @param {Worker} worker
+ * @param {{concurrency?: number, maxCalls?: number, timeout?: number, signal?: AbortSignal,
+ *   onChange?: (row: {id: string, status: string, name?: string, group?: string, error?: string, reusedFrom?: string}) => void}} [options]
+ */
 export async function run(questions, worker, {
   concurrency = 2, maxCalls = 32, timeout = 120000, signal, onChange = () => {},
 } = {}) {
   const tasks = validate(questions)
+  // Reject invalid consultation input before sending even the first row or spending a call.
+  for (const task of tasks) worker.validatePrompt?.(task.prompt)
   integer(concurrency, 8, 'Concurrency')
   integer(maxCalls, 32, 'Call budget')
   integer(timeout, 900000, 'Deadline in ms')
@@ -142,8 +153,7 @@ export async function run(questions, worker, {
               if (error) return reject(task, error)
               try {
                 const row = assess(id, answer, task.expect)
-                if (entry.id !== id) row.reusedFrom = entry.id
-                finish(task, row)
+                finish(task, entry.id === id ? row : { ...row, reusedFrom:entry.id })
               } catch (err) { reject(task, err.message) }
             })
           }

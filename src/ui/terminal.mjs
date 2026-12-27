@@ -2,8 +2,8 @@ import { emitKeypressEvents } from 'node:readline'
 import { wordmark, split, canSplit, isSidebarSubagentVisible } from './layout.mjs'
 import { run, integer } from '../swarm.mjs'
 import { demo } from '../demo.mjs'
-import { flash, money } from '../flash.mjs'
-import { consult } from '../codex.mjs'
+import { money } from '../flash.mjs'
+import { providers, reviewers, workerFor } from '../consult.mjs'
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const glyphs = text => Array.from(segmenter.segment(text), s => s.segment)
@@ -41,10 +41,10 @@ export function fit(text, width, end = false) {
 
 const help = [
   '/demo 0 or /demo 80  ·  local document check',
-  '/consult QUESTION  ·  send one read-only Codex request',
+  '/consult [--provider NAME] QUESTION  ·  English, default Codex',
   '/swarm A || B  ·  ask independent questions this turn',
   '/swarm on or off  ·  split subsequent plain input at ||',
-  '/provider flash or codex  ·  select a provider for plain input',
+  '/provider flash|codex|claude|opencode  ·  plain input and Swarm',
   '/new  ·  clear the session    /groups  ·  active groups',
   '/width N  ·  set parallel limit (1–8)',
   '/goal TEXT  ·  set the local objective',
@@ -79,7 +79,7 @@ export function newState() {
     '/demo runs locally. Plain text goes to Flash on Enter.',
     'Each request starts fresh. /help lists controls.',
   ], goal: '', tasks: [], jobs: [], turn: 0, local: 0,
-  usage: { flash: emptyUsage(), codex: emptyUsage() },
+  usage: Object.fromEntries(providers.map(name => [name, emptyUsage()])),
   tab: 0, focus: false, panel: true, all: false, scroll: 0, offset: 0, busy: false }
 }
 
@@ -173,7 +173,7 @@ export function questions(text, splitInput) {
 
 export async function command(s, input, redraw, signal, provider) {
   const [name] = input.split(/\s+/)
-  const arg = input.slice(name.length).trim()
+  let arg = input.slice(name.length).trim()
   function select(tab) {
     s.tab = tab
     s.focus = s.panel = true
@@ -183,7 +183,7 @@ export async function command(s, input, redraw, signal, provider) {
   switch (name) {
     case '/new': Object.assign(s, newState()); return
     case '/provider':
-      if (!['flash','codex'].includes(arg)) throw Error('Choose flash or codex')
+      if (!providers.includes(arg)) throw Error('Choose ' + providers.join(', '))
       s.provider = arg; return
     case '/help': s.log.push(...help); return
     case '/goal': s.goal = arg; return
@@ -210,11 +210,20 @@ export async function command(s, input, redraw, signal, provider) {
     case '/consult': break
     default: if (name.startsWith('/')) throw Error('Unknown command. See /help')
   }
+  const local = name === '/demo'
+  let source = s.provider
+  if (name === '/consult') {
+    source = 'codex'
+    if (arg.startsWith('--')) {
+      const match = /^--provider\s+(\S+)\s+(.+)$/u.exec(arg)
+      if (!match || !reviewers.includes(match[1])) throw Error('Use /consult --provider codex|claude|opencode QUESTION')
+      source = match[1]
+      arg = match[2]
+    }
+  }
   const turn = ++s.turn
   const session = s.jobs
-  const local = name === '/demo'
-  const source = name === '/consult' ? 'codex' : s.provider
-  const group = local ? 'Document checks' : (s.goal || (source === 'codex' ? 'Consultation' : 'Flash'))
+  const group = local ? 'Document checks' : (s.goal || (source === 'flash' ? 'Flash' : 'Consult · ' + source))
   const options = { signal, concurrency: s.width, onChange(row) {
     if (s.jobs !== session) return
     const existing = s.jobs.find(job => job.turn === turn && job.id === row.id)
@@ -228,7 +237,7 @@ export async function command(s, input, redraw, signal, provider) {
     const match = /^\[([^\]]{1,28})\/([^\]]{1,28})\]\s+(.+)$/u.exec(task.prompt)
     if (match && (name === '/swarm' || (s.swarm && name !== '/consult'))) [,task.group,task.name,task.prompt] = match
   }
-  const batch = local ? await demo(options, Number(arg || 80)) : await run(tasks, provider ?? (source === 'flash' ? flash : consult), options)
+  const batch = local ? await demo(options, Number(arg || 80)) : await run(tasks, provider ?? workerFor(source), options)
   if (s.jobs !== session) return
   if (local) s.local++
   else for (const key of Object.keys(s.usage[source])) s.usage[source][key] += batch.usage[key]
@@ -237,7 +246,7 @@ export async function command(s, input, redraw, signal, provider) {
     s.log.push(row.ok ? row.report : row.error)
   }
   s.log.push('#' + turn + '   ' + batch.elapsedMs + ' ms  ·  ' + batch.usage.calls +
-    (local ? ' local reads' : ' calls') + '  ·  ' + batch.usage.reused + ' reused')
+    (local ? ' local reads' : ' ' + source + ' calls') + '  ·  ' + batch.usage.reused + ' reused')
   s.jobs.splice(200)
   s.log.splice(0, Math.max(0, s.log.length - 200))
 }

@@ -66,13 +66,13 @@ Simulated workers on one small task: results measure coordination overhead, not 
 
 ## Live providers
 
-Plain text, `ask` and `swarm` default to **DeepSeek Flash** (`DEEPSEEK_API_KEY`); `/consult` uses an optional, separately installed and signed-in Codex CLI. Live calls send your prompt and any prerequisite replies to the selected provider and may cost money. Nothing is sent at startup, and MEDJED never switches providers automatically.
+Plain text, `ask` and `swarm` default to **DeepSeek Flash** (`DEEPSEEK_API_KEY`). For [English-only consultation](docs/CONSULTATION.md), `/consult` defaults to Codex. Use `/consult --provider claude` or `/consult --provider opencode` to select a different CLI for one question. Live calls send your prompt and any prerequisite replies to the selected provider and may cost money. Nothing is sent at startup, and MEDJED never switches providers automatically.
 
 ## Limits
 
 - Checks are exact text matches after trimming. Prose still needs a reader.
 - You choose how to split live work. MEDJED does not find the best split.
-- There are no automatic retries, and sessions are not saved.
+- MEDJED keeps session history in memory and does not retry. Provider CLIs can retry requests internally.
 
 ## Architecture and docs
 

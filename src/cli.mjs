@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { run } from './swarm.mjs'
-import { flash } from './flash.mjs'
-import { consult } from './codex.mjs'
+import { providers, reviewers, workerFor } from './consult.mjs'
 import { demo } from './demo.mjs'
 
 const help = 'MEDJED   /   Swarm terminal harness\n\n' +
@@ -10,8 +9,8 @@ const help = 'MEDJED   /   Swarm terminal harness\n\n' +
   '  node src/cli.mjs demo [--wait 0|80]           four local documents\n' +
   '  node src/cli.mjs ask "question"               one Flash turn\n' +
   '  node src/cli.mjs swarm < plan.json            dependency graph via Flash\n' +
-  '  node src/cli.mjs delegate consult < plan.json read-only Codex batch\n\n' +
-  'Options: --provider flash|codex (ask or swarm)\n  --concurrency 1..8   --max-calls 1..32   --timeout 1..900000 (ms)\n' +
+  '  node src/cli.mjs delegate consult < plan.json English consultation (default Codex)\n\n' +
+  'Options: --provider flash|codex|claude|opencode (consult excludes flash)\n  --concurrency 1..8   --max-calls 1..32   --timeout 1..900000 (ms)\n' +
   'Send only information suitable for your provider. See README.md for the schema.'
 
 async function readPlan() {
@@ -45,9 +44,8 @@ async function main() {
   if (values.wait !== undefined && (command !== 'demo' || !['0','80'].includes(values.wait))) {
     throw Error('Use --wait 0 or --wait 80 with demo')
   }
-  if (values.provider !== undefined && (!['ask','swarm'].includes(command) || !['flash','codex'].includes(values.provider))) {
-    throw Error('Choose --provider flash or --provider codex with ask or swarm')
-  }
+  const allowed = command === 'delegate' ? reviewers : command === 'demo' ? [] : providers
+  if (values.provider !== undefined && !allowed.includes(values.provider)) throw Error('Invalid provider for this command')
   const provider = values.provider ?? (command === 'delegate' ? 'codex' : 'flash')
   let tasks
   if (command === 'ask') tasks = [{ id: 'answer', prompt: args.slice(1).join(' ') }]
@@ -57,7 +55,7 @@ async function main() {
   process.on('SIGINT', cancel)
   process.on('SIGTERM', cancel)
   try {
-    const result = tasks ? await run(tasks, provider === 'flash' ? flash : consult, opts) : await demo(opts, Number(values.wait ?? 80))
+    const result = tasks ? await run(tasks, workerFor(provider), opts) : await demo(opts, Number(values.wait ?? 80))
     result.provider = tasks ? provider : 'local'
     console.log(JSON.stringify(result, null, 2))
     process.exitCode = controller.signal.aborted ? 130 : result.ok ? 0 : 1

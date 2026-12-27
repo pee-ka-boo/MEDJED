@@ -31,10 +31,10 @@ The terminal starts with provider `flash`, Swarm off and width 2. Plain input go
 | --- | --- |
 | `/help` | List controls. |
 | `/demo 0`, `/demo 80` | Run the local four-document check with 0 or 80 ms simulated wait per document. |
-| `/consult QUESTION` | Ask Codex once, even if Swarm is enabled. |
+| `/consult QUESTION`, `/consult --provider claude QUESTION`, `/consult --provider opencode QUESTION` | Ask one question in English. The default is Codex. Swarm stays unchanged. |
 | `/swarm A \|\| B` | Send independent questions once for this turn. |
 | `/swarm on`, `/swarm off` | Split subsequent plain input at `\|\|`. |
-| `/provider flash`, `/provider codex` | Select the provider for plain input and Swarm. Each prompt starts fresh. |
+| `/provider flash`, `/provider codex`, `/provider claude`, `/provider opencode` | Select the provider for plain input and Swarm. Each prompt starts fresh. |
 | `/width 2` | Set the concurrency ceiling (1–8). |
 | `/goal TEXT` | Set the local objective shown in the sidebar. |
 | `/todo TEXT`, `/done N` | Maintain local acceptance criteria; toggle item N. |
@@ -58,7 +58,7 @@ node src/cli.mjs delegate consult < examples/review.json
 node src/cli.mjs demo --wait 0
 ```
 
-Options: `--provider flash|codex` for `ask` or `swarm`; `--concurrency 1..8`, `--max-calls 1..32` and `--timeout 1..900000` (ms). `demo` accepts `--wait 0` or `--wait 80`. Use stdin for plan input and for material you want to keep out of process arguments. Prerequisite replies are untrusted data. Review any final prose before using it.
+Use `--provider flash|codex|claude|opencode` with `ask` or `swarm`. The `delegate consult` command accepts `codex`, `claude` or `opencode`. Set limits with `--concurrency 1..8`, `--max-calls 1..32` and `--timeout 1..900000` (ms). `demo` accepts `--wait 0` or `--wait 80`. Use stdin for plan input and for material you want to keep out of process arguments. Prerequisite replies are untrusted data. Review any final prose before using it.
 
 ### Example plan
 
@@ -86,7 +86,7 @@ Unknown row fields are rejected. The rendered prompt plus its prerequisite repli
 
 The scheduler checks the graph before dispatch. Independent questions fill open slots immediately. Exact matches of the rendered prompt and revision share one result within the batch, including in-flight work; each consumer evaluates its own `expect` check. Supply the relevant evidence in the prompt and change its revision when it changes.
 
-Failure blocks descendants while unrelated work continues. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call; no silent voting, retries or extra selection calls run.
+Failure blocks descendants while unrelated work continues. Defaults are concurrency 2, 32 total calls and a 120,000 ms deadline. Maximum width is 8; maximum timeout is 900,000 ms. One deadline covers all queued and running work. These are resource limits, not quality guarantees. The last task in the example is an explicit synthesis call. MEDJED never adds votes, retries or selection calls. A CLI can retry internally.
 
 ## Results and exit codes
 
@@ -116,7 +116,9 @@ Exit codes are `0` for an OK batch, `1` for a failed batch, `2` for invalid inpu
 
 ## Live providers
 
-Plain text, `ask` and `swarm` default to **DeepSeek Flash**. Supply `DEEPSEEK_API_KEY` through your environment. MEDJED sends the input and declared prerequisite replies to the official chat endpoint. The model receives no local tools. Never put secrets in prompts. Both providers may incur charges. No provider call runs on startup.
+Plain text, `ask` and `swarm` default to **DeepSeek Flash**. Supply `DEEPSEEK_API_KEY` through your environment. MEDJED sends the input and declared prerequisite replies to the official chat endpoint. The model receives no local tools. Never put secrets in prompts. Any live provider can incur charges. No provider call runs on startup.
+
+Read the [headless consultation guide](CONSULTATION.md) for English input and output checks, adapter versions, account setup and isolated runs. OpenCode uses Flash via a standalone CLI with a temporary home. Claude Code runs with tools disabled in print mode.
 
 Optional Codex consultation requires a separately installed, signed-in Codex CLI supporting the [0.180.0 exec flags](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/exec/src/cli.rs). The adapter starts a fresh temporary working directory with a read-only sandbox, ephemeral mode, user configuration ignored, and memory reading, subagents and web search disabled. It passes text over stdin. CLI sign-in and the provider remain external trust boundaries. Read-only mode still permits reads. A missing provider fails explicitly. There is no automatic fallback.
 
@@ -124,7 +126,7 @@ Optional Codex consultation requires a separately installed, signed-in Codex CLI
 
 The CLI counts each unique dispatch once including failures with reported usage. Flash estimates use the response observation time and [published CNY token prices](https://api-docs.deepseek.com/zh-cn/quick_start/pricing). Peak windows are 09:00–12:00 and 14:00–18:00 on Beijing weekdays, excluding the State Council holiday periods for [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm) and [2027](https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm). Weekends stay off-peak even on make-up workdays. Other years use the weekday schedule only.
 
-Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data and Codex charges stay unpriced. The offline demo makes zero provider calls.
+Estimates may differ from provider billing at boundaries. The estimated subtotal in yuan is `(usage.peakUnits + usage.idleUnits) / 100000000`. Compare `priced` with `calls` for coverage. Missing cache data, Codex charges and Claude charges stay unpriced. The offline demo makes zero provider calls.
 
 ## Release checks and CI
 
