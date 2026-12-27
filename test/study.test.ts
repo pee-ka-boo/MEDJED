@@ -49,3 +49,16 @@ test('the website ships its assets and local targets', () => {
     else if (!path.startsWith('https://')) assert(existsSync(new URL(path,site)),path)
   }
 })
+
+test('the website architecture example matches the release-note plan', () => {
+  const site = new URL('../web/', import.meta.url)
+  const page = readFileSync(new URL('index.html', site), 'utf8')
+  const plan = JSON.parse(readFileSync(new URL('../examples/review.json', import.meta.url), 'utf8'))
+  const sum = plan.questions.find((question: { id?: string }) => question.id === 'sum')
+  assert.ok(sum)
+  assert.match(sum.prompt, /adds 7 tests and retires 2 tests/)
+  assert.equal(sum.expect, '5')
+  assert.match(page, /7 tests added, 2 retired/)
+  assert.match(page, /Expected: 5/)
+  assert.match(page, /7 − 2 = 5 · pass \/ fail/)
+})

@@ -1,27 +1,31 @@
 # Design system
 
-The website and public terminal UI share a blue accent, warm neutral surfaces and separate seat colors for Codex and Claude. The website tokens live in `web/styles.css`; the terminal uses ANSI 256-color approximations in `src/ui/terminal.ts`. Gold is decorative on the website and for the terminal prompt marker; it never carries status meaning.
+The website and public terminal UI are **dark-only**. The website does not follow the OS color scheme. They share a blue accent, warm neutral surfaces and a restrained skirt-hem gold. The website tokens live in `web/styles.css`; the terminal uses ANSI 256-color approximations in `src/ui/terminal.ts`.
 
 ## Website tokens
 
-| Role | CSS token | Light | Dark |
-| --- | --- | --- | --- |
-| Page background | `--bg` | `#FBFAF7` | `#12161E` |
-| Alternate surface | `--bg-alt` | `#F6F3ED` | `#171C27` |
-| Panel | `--panel` | `#FFFFFF` | `#1C2330` |
-| Raised/selected | `--raised` | `#EEE5D2` | `#242B3A` |
-| Text | `--ink` | `#343945` | `#E8E6E0` |
-| Muted text | `--muted` | `#5D5A54` | `#B3ADA2` |
-| Decorative rule | `--rule` | `#D9D4CA` | `#364052` |
-| Control border | `--rule-strong` | `#857F74` | `#6F7C94` |
-| Accent/focus | `--accent` | `#345CAD` | `#7DA1DE` |
-| Text on accent | `--on-accent` | `#FFFFFF` | `#12161E` |
-| Success | `--success` | `#2F6B50` | `#82B89D` |
-| Warning | `--warning` | `#805510` | `#D8B270` |
-| Error | `--error` | `#A33A4A` | `#DA8A93` |
-| Codex seat | `--seat-codex` | `#0B6E55` | `#3CC492` |
-| Claude seat | `--seat-claude` | `#A3472A` | `#D97757` |
-| Decorative gold | `--gold` | `#B08D4F` | `#D4B678` |
+| Role | CSS token | Dark |
+| --- | --- | --- |
+| Page background | `--bg` | `#12161E` |
+| Alternate surface | `--bg-alt` | `#171C27` |
+| Panel | `--panel` | `#1C2330` |
+| Raised/selected | `--raised` | `#242B3A` |
+| Text | `--ink` | `#E8E6E0` |
+| Muted text | `--muted` | `#B3ADA2` |
+| Faint text / baseline | `--faint` | `#8E97A8` |
+| Decorative rule | `--rule` | `#364052` |
+| Control border | `--rule-strong` | `#6B7A94` |
+| Accent/focus | `--accent` | `#7DA1DE` |
+| Text on accent | `--on-accent` | `#12161E` |
+| Success | `--success` | `#82B89D` |
+| Warning | `--warning` | `#D8B270` |
+| Error | `--error` | `#DA8A93` |
+| Brand gold | `--gold` | `#D4B678` |
+| Brand gold hover | `--gold-hover` | `#E2C88F` |
+| Code surface | `--code-bg` | `#0D1117` |
+| Code text | `--code-ink` | `#E8E6E0` |
+
+Checked contrast on the dark surfaces: ink is 14.5:1 on page background and 12.6:1 on panels; muted is 8.1:1 / 7.1:1; faint is 6.2:1 / 5.4:1; accent is 6.9:1 / 6.0:1; gold is 9.3:1 / 8.1:1. `--on-accent` on `--accent` is 6.9:1. White on gold is about 1.95:1 and is not used for text.
 
 ## Terminal colors
 
@@ -35,7 +39,11 @@ Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast
 
 ## Rules
 
-- Blue carries brand, focus, links and selection on the website and accent emphasis in the terminal.
-- Website consult cards use `--seat-codex` and `--seat-claude` borders to identify the speaker; seat colors never encode success or failure.
+- Blue carries brand, links and selection on the website and accent emphasis in the terminal.
+- Focus rings use the brand gold so they stay visible around blue controls. The hero CTA is the one gold-filled control and uses ink text; gold is never a status fill.
+- Body links are underlined as well as colored. The hero eyebrow and primary button use gold with `--on-accent` text (9.3:1), never white. Secondary buttons and form controls use `--rule-strong` for their boundary.
+- Gold is restrained and never carries status: the hero eyebrow, the primary call to action, the wordmark, the terminal prompt marker, and a 2px top edge on the architecture cards. It is not mixed into navy surfaces and never pairs light text with a gold fill.
+- The study's headline result (`48.4% less time`) is gold text on the panel; the baseline bar stays neutral so gold marks the result, not the reference.
+- The architecture's checked box stays solid blue and dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.
 - Status uses text labels and glyphs as well as color; color is never the only signal.
-- Gold is decorative only and never encodes status.
+- README images retain light and dark logo variants for GitHub's own theme; the website itself loads only the dark variants.
