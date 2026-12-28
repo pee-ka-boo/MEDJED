@@ -108,7 +108,18 @@ const tone = (code: string, text: string): string => '\x1b[' + code + 'm' + text
 const gold = (text: string): string => tone('38;5;179', text)
 const dim = (text: string): string => tone('38;5;245', text)
 const accent = (text: string): string => tone('1;38;5;25', text)
+// Agent rows use a two-tone rule: blue normal, red failed.
+const blue = (text: string): string => tone('38;5;110', text)
+const red = (text: string): string => tone('38;5;174', text)
+const strong = (text: string): string => tone('1;38;5;255', text)
 const tabs = ['Todo', 'Agents', 'Groups', 'Usage']
+
+interface SideRow {
+  text: string
+  /** Agent-row marker; painted on the first two cells (space + dot). */
+  marker?: 'blue' | 'red'
+  tone?: 'strong' | 'dim'
+}
 
 const emptyUsage = (): SessionUsage => ({
   calls: 0, reused: 0, input: 0, output: 0, unknown: 0, unpriced: 0,
@@ -140,14 +151,14 @@ export function newState(): State {
   tab: 0, focus: false, panel: true, all: false, scroll: 0, offset: 0, busy: false }
 }
 
-function sidebar(s: State, width: number, height: number): string[] {
+function sidebar(s: State, width: number, height: number): SideRow[] {
   const jobs = s.all ? s.jobs : s.jobs.filter(job => isSidebarSubagentVisible(job) && job.status !== 'failed')
   const open = s.tasks.filter(t => !t.done).length
   const groups = activeGroups(s.jobs)
   const running = [...groups.values()].reduce((n, names) => n + names.length, 0)
   const counts = [open, running, running, 0]
   const names = (width < 32 ? ['T','A','G','U'] : width < 44 ? ['Do','Agt','Grp','Use'] : tabs).map((name, i) => (s.tab === i ? '›' : '') + name + (counts[i] ? ' ' + counts[i] : '')).join(' ')
-  const body: string[] = []
+  const body: (string | SideRow)[] = []
   if (s.tab === 0) {
     if (s.goal) body.push('Goal', s.goal, '')
     if (!s.tasks.length) body.push('No open checks.', '/todo Add a check')
@@ -155,9 +166,14 @@ function sidebar(s: State, width: number, height: number): string[] {
   } else if (s.tab === 1) {
     body.push(s.all ? 'All recent jobs' : 'Work in progress', '')
     for (const job of [...jobs].sort((a,b) => Number(!!a.error) - Number(!!b.error))) {
-      body.push('#' + job.turn + providerBadge(job.provider) + ' ' + (job.name || job.id) + ' · ' + job.status)
-      if (job.error) body.push(job.error)
-      if (job.reusedFrom) body.push('↳ reused ' + job.reusedFrom)
+      const failed = job.status === 'failed' || job.status === 'cancelled'
+      body.push({
+        text: (failed ? '×' : '●') + ' #' + job.turn + providerBadge(job.provider) + ' ' + (job.name || job.id),
+        marker: failed ? 'red' : 'blue',
+        tone: 'strong',
+      })
+      body.push({ text: job.status + (job.reusedFrom ? ' · ↳ reused ' + job.reusedFrom : ''), tone: 'dim' })
+      if (job.error) body.push({ text: job.error, tone: 'dim' })
     }
     if (!jobs.length) body.push('No jobs in this view.')
     body.push('', 'Ctrl+A  All jobs')
@@ -178,9 +194,16 @@ function sidebar(s: State, width: number, height: number): string[] {
     }
     body.push('LOCAL', 'Demo runs    ' + s.local)
   }
-  const lines = body.flatMap(line => wrap(line, width - 2))
+  const lines: SideRow[] = body.flatMap(item => {
+    const row = typeof item === 'string' ? { text: item } : item
+    return wrap(row.text, width - 2).map((text, index) => ({
+      ...row,
+      text,
+      ...(index === 0 && row.marker !== undefined ? { marker: row.marker } : { marker: undefined }),
+    }))
+  })
   s.offset = Math.max(0, Math.min(s.offset, lines.length - height + 3))
-  return [names, '─'.repeat(width), ...lines.slice(s.offset, s.offset + height - 3)]
+  return [{ text: names }, { text: '─'.repeat(width) }, ...lines.slice(s.offset, s.offset + height - 3)]
 }
 
 export function render(s: State, cols: number, rows: number): string {
@@ -208,12 +231,25 @@ export function render(s: State, cols: number, rows: number): string {
     push('  ' + line, line.startsWith('›') ? gold : line.startsWith('!') ? accent : t => t)
   }
   while (left.length < height) push('')
-  const right = full || panel ? sidebar(s, full ? width : panel, height) : []
+  const sideWidth = full ? width : panel
+  const right = full || panel ? sidebar(s, sideWidth, height) : []
   const out = [accent(fit('  MEDJED   /   ' + (s.swarm ? 'SWARM' : 'SOLO') + '   ·   ' + s.provider + '   ·   limit ' + s.width +
     (s.busy ? '   ·   running' : '   ·   ready') + (s.goal ? '   /   ' + s.goal : ''), width))]
   for (let i = 0; i < height; i++) {
-    const style = i === 0 ? (s.focus ? accent : gold) : i === 1 ? dim : (t: string) => t
-    const side = right.length ? style(fit(' ' + (right[i] ?? ''), (full ? width : panel))) : ''
+    const row = right[i]
+    const fitted = fit(' ' + (row?.text ?? ''), sideWidth)
+    let side = ''
+    if (right.length) {
+      if (i === 0) side = (s.focus ? accent : gold)(fitted)
+      else if (i === 1) side = dim(fitted)
+      else if (row?.marker !== undefined) {
+        const head = (row.marker === 'red' ? red : blue)(fitted.slice(0, 2))
+        const tail = fitted.slice(2)
+        side = head + (row.tone === 'strong' ? strong(tail) : row.tone === 'dim' ? dim(tail) : tail)
+      } else {
+        side = (row?.tone === 'strong' ? strong : row?.tone === 'dim' ? dim : (t: string) => t)(fitted)
+      }
+    }
     out.push(full ? side : left[i] + (panel ? dim('│') + side : ''))
   }
   out.push(dim('─'.repeat(width)))

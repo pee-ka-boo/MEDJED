@@ -143,3 +143,29 @@ test('usage sidebar counts Claude calls and the agents tab marks the provider', 
   const agents = stripVTControlCharacters(render({ ...s, tab: 1, focus: true, panel: true, all: true }, 120, 40))
   assert.match(agents, /\[Claude\]/)
 })
+
+test('agents rows use blue normal and red failed dots with white titles', () => {
+  const s = newState()
+  s.jobs = [
+    { turn: 1, group: 'G', name: 'Normal agent', id: 'a1', status: 'running', provider: 'claude' },
+    { turn: 2, group: 'G', name: 'Failed agent', id: 'a2', status: 'failed', provider: 'codex', error: 'boom' },
+    { turn: 3, group: 'G', name: 'Cancelled agent', id: 'a3', status: 'cancelled', provider: 'flash' },
+  ]
+  const frame = render({ ...s, tab: 1, focus: true, panel: true, all: true }, 120, 40)
+  const rows = frame.split('\r\n')
+  const normal = rows.find(row => row.includes('Normal agent')) ?? ''
+  const failed = rows.find(row => row.includes('Failed agent')) ?? ''
+  const cancelled = rows.find(row => row.includes('Cancelled agent')) ?? ''
+  assert.ok(normal.includes('\x1b[38;5;110m ●'), 'normal row uses the blue marker')
+  assert.ok(failed.includes('\x1b[38;5;174m ×'), 'failed row uses the red marker and failure glyph')
+  assert.ok(cancelled.includes('\x1b[38;5;174m ×'), 'cancelled row uses the red marker and failure glyph')
+  assert.ok(normal.includes('\x1b[1;38;5;255m'), 'agent title is bold white')
+  assert.ok(!normal.includes('\x1b[48;'), 'agent rows have no filled background')
+  assert.ok(normal.endsWith('\x1b[0m'), 'row styling resets before the next row')
+  const meta = rows.find(row => row.includes('running') && row.includes('245')) ?? ''
+  assert.ok(meta.includes('\x1b[38;5;245m'), 'agent metadata is dim')
+  const narrow = render({ ...s, tab: 1, focus: true, panel: true, all: true }, 97, 30)
+  const narrowRow = narrow.split('\r\n').find(row => row.includes('Normal agent')) ?? ''
+  assert.ok(narrowRow.includes('\x1b[38;5;110m ●'), 'narrow panel keeps the blue marker')
+  assert.ok(narrowRow.includes('\x1b[1;38;5;255m'), 'narrow panel keeps the bold white title')
+})

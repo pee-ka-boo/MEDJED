@@ -34,6 +34,7 @@ The public terminal does not paint a background and keeps the user's font. It us
 - `1;38;5;25` for the blue accent (brand line and selection emphasis).
 - `38;5;179` for the gold wordmark and decorative prompt marker.
 - `38;5;245` for dim chrome and dividers.
+- `38;5;110` for the blue agent-status dot (`●`) and `38;5;174` for the red failed marker (`×`); agent titles are bold white (`1;38;5;255`) with dim metadata, and agent rows paint no background.
 
 Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast; labels always accompany color.
 
@@ -46,4 +47,5 @@ Provider badges are text-only. ANSI/16-color terminals cannot guarantee contrast
 - The study's headline result (`48.4% less time`) is gold text on the panel; the baseline bar stays neutral so gold marks the result, not the reference.
 - The architecture's checked box is gold with `--on-accent` text; dashed optional work stays neutral; numbers, labels and `-`/`+` markers carry meaning without color.
 - Status uses text labels and glyphs as well as color; color is never the only signal.
+- Agent rows use only two status colors: blue for normal work and red for failed/cancelled work. Consult seats use the same blue dot as local agents.
 - README images retain light and dark logo variants for GitHub's own theme; the website itself loads only the dark variants.
