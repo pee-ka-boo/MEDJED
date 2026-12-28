@@ -47,7 +47,7 @@ flowchart LR
   C -->|pass| F --> D
   C -->|fail| S
   O -.-> D
-  classDef base fill:#fbfaf7,stroke:#b08d4f,color:#171614
+  classDef base fill:#fbfaf7,stroke:#D4B678,color:#171614
   classDef key fill:#345CAD,stroke:#345CAD,color:#ffffff
   classDef quiet fill:#f3f0e9,stroke:#7a766e,color:#5d5a54,stroke-dasharray:4 3
   class P,R1,R2,F,D base

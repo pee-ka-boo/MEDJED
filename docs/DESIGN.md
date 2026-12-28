@@ -18,7 +18,7 @@ The website and public terminal UI are **dark-only**. The website does not follo
 | Accent/links | `--accent` | `#7DA1DE` |
 | Text on accent | `--on-accent` | `#12161E` |
 | Success | `--success` | `#82B89D` |
-| Warning | `--warning` | `#D8B270` |
+| Warning | `--warning` | `#DA8A93` |
 | Error | `--error` | `#DA8A93` |
 | Brand gold | `--gold` | `#D4B678` |
 | Brand gold hover | `--gold-hover` | `#E2C88F` |
