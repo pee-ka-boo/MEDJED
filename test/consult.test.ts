@@ -138,7 +138,7 @@ test('timeouts and event limits release temporary working directories', t => {
 
 test('TUI one-off reviewer selection does not change the session provider or split a consultation', async () => {
   const state = newState()
-  const send = (text: string) => command(state,text,()=>{},new AbortController().signal,async () => ({text:'Blue'}))
+  const send = (text: string) => command(state,text,()=>{},async () => ({text:'Blue'}))
   await send('/swarm on')
   await send('/consult --provider claude A || B')
   await send('/consult --provider opencode Question')

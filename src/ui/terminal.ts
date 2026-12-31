@@ -102,7 +102,7 @@ const help = [
   '/agents   /usage   /panel   /quit',
   'Tab focuses the sidebar. ← → or 1–4 select a tab.',
   'Ctrl+A shows all jobs. Esc returns to your draft.',
-  'PgUp/PgDn scroll. Ctrl+C cancels work or exits when idle.',
+  'PgUp/PgDn scroll. /quit exits.',
 ]
 const tone = (code: string, text: string): string => '\x1b[' + code + 'm' + text + '\x1b[0m'
 const gold = (text: string): string => tone('38;5;179', text)
@@ -208,7 +208,7 @@ function sidebar(s: State, width: number, height: number): SideRow[] {
 
 export function render(s: State, cols: number, rows: number): string {
   const width = Math.max(1, cols-1)
-  if (width < 31 || rows < 9) return fit('Resize terminal · Ctrl+C', width)
+  if (width < 31 || rows < 9) return fit('Resize terminal', width)
   const full = s.focus && !canSplit(width)
   const { chat, panel } = split(width, s.panel)
   const height = rows - 4
@@ -255,7 +255,7 @@ export function render(s: State, cols: number, rows: number): string {
   out.push(dim('─'.repeat(width)))
   out.push(gold(' › ') + fit(s.draft + (s.focus ? '' : '▏'), width-3, true))
   out.push(dim(fit(s.focus ? ' ← →  Tabs   Esc  Draft   PgUp/Dn  Scroll'
-    : ' Tab  Sidebar   ^A  Jobs   /help   ^C  ' + (s.busy ? 'Cancel' : 'Exit') + (s.scroll ? '   ↑ ' + s.scroll : ''), width)))
+    : ' Tab  Sidebar   ^A  Jobs   /help   /quit' + (s.scroll ? '   ↑ ' + s.scroll : ''), width)))
   return out.join('\r\n')
 }
 
@@ -264,7 +264,7 @@ export function questions(text: string, splitInput: boolean): Question[] {
   return parts.map((prompt, i) => ({ id: 'q' + (i+1), prompt: prompt.trim() }))
 }
 
-export async function command(s: State, input: string, redraw: () => void, signal: AbortSignal, provider?: Worker): Promise<void> {
+export async function command(s: State, input: string, redraw: () => void, provider?: Worker): Promise<void> {
   const [name] = input.split(/\s+/)
   let arg = input.slice(name.length).trim()
   function select(tab: number): void {
@@ -317,7 +317,7 @@ export async function command(s: State, input: string, redraw: () => void, signa
   const turn = ++s.turn
   const session = s.jobs
   const group = local ? 'Document checks' : (s.goal || (source === 'flash' ? 'Flash' : 'Consult · ' + source))
-  const options: RunOptions = { signal, concurrency: s.width, onChange(row: RowEvent) {
+  const options: RunOptions = { concurrency: s.width, onChange(row: RowEvent) {
     if (s.jobs !== session) return
     const existing = s.jobs.find(job => job.turn === turn && job.id === row.id)
     const job: Job = {
@@ -360,7 +360,6 @@ export async function command(s: State, input: string, redraw: () => void, signa
 export function start(): void {
   const { stdin, stdout } = process
   const s = newState()
-  let current: AbortController | undefined
   let closed = false
   let scheduled = false
   function draw(): void {
@@ -374,7 +373,6 @@ export function start(): void {
   function quit(): void {
     if (closed) return
     closed = true
-    current?.abort()
     stdin.setRawMode(false)
     stdin.pause()
     stdout.write('\x1b[?2004l\x1b[?25h\x1b[?1049l')
@@ -382,7 +380,17 @@ export function start(): void {
   stdin.setRawMode(true)
   emitKeypressEvents(stdin)
   stdout.write('\x1b[?1049h\x1b[?25l\x1b[?2004h')
-  for (const name of ['SIGINT','SIGTERM','SIGHUP','exit']) process.once(name, quit)
+  // Restore the terminal for termination signals, then let the signal keep
+  // its default disposition: the keys and signals no longer cancel work.
+  for (const name of ['SIGINT','SIGTERM','SIGHUP'] as const) {
+    const stop = (): void => {
+      quit()
+      process.removeListener(name, stop)
+      process.kill(process.pid, name)
+    }
+    process.once(name, stop)
+  }
+  process.once('exit', quit)
   stdout.on('resize', refresh)
   let paste = false
   stdin.on('keypress', async (str: string, key: Key) => {
@@ -391,10 +399,7 @@ export function start(): void {
     if (name === 'paste-start') { paste = true; return }
     if (name === 'paste-end') { paste = false; return }
     if (paste) s.draft = (s.draft + clean(str || '')).slice(0, 32768)
-    else if (key.ctrl && name === 'c') {
-      if (s.busy) current?.abort()
-      else return quit()
-    } else if (key.ctrl && name === 'a') {
+    else if (key.ctrl && name === 'a') {
       s.all = s.focus = s.panel = true; s.tab = 1; s.offset = 0
     } else if (name === 'escape' || name === 'tab' && s.focus) {
       s.focus = false; s.all = false; s.offset = 0
@@ -417,8 +422,7 @@ export function start(): void {
       if (input === '/quit') return quit()
       s.draft = ''; s.scroll = 0; s.busy = true
       s.log.push('› ' + input)
-      current = new AbortController()
-      try { await command(s, input, refresh, current.signal) }
+      try { await command(s, input, refresh) }
       catch (err) { s.log.push('! ' + (err as Error).message) }
       finally { s.busy = false }
     } else if (str && !key.ctrl && !key.meta) s.draft = (s.draft + clean(str)).slice(0, 32768)

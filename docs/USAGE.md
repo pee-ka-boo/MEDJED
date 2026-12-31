@@ -22,8 +22,13 @@ The terminal starts with provider `flash`, Swarm off and width 2. When Swarm is 
 | PgUp, PgDn | Scroll the focused view or the draft view. |
 | Ctrl+A | Show all recent jobs, including failures and completed work. |
 | Enter | Send the draft, or run a command. |
-| Ctrl+C | Cancel current work; exit when idle. |
 | Ctrl+U | Clear the draft. |
+
+The terminal does not bind Ctrl+C or Ctrl+Shift+C; use `/quit` to exit. A running batch is not
+cancelled by keyboard input.
+
+In non-interactive CLI runs, Ctrl+C keeps the operating system's default signal behaviour;
+the CLI installs no application-level interrupt handler.
 
 ### Commands
 
@@ -116,7 +121,7 @@ Row-level `verified` is `null` without an `expect` check, `true` or `false` with
 | `unpriced` | Calls with complete token counts but no usable rate window or price units. |
 | `priced`, `peakUnits`, `idleUnits` | Flash price coverage and integer 10^-8 CNY subtotals for peak and off-peak windows. `priced + unpriced + unknown` equals `calls`. |
 
-Exit codes are `0` for an OK batch, `1` for a failed batch, `2` for invalid input and `130` for an interrupted batch.
+Exit codes are `0` for an OK batch, `1` for a failed batch and `2` for invalid input.
 
 ## Live providers
 

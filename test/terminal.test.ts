@@ -8,7 +8,7 @@ import { demo } from '../src/demo.ts'
 import { run, type Worker, type WorkerReply } from '../src/swarm.ts'
 
 const send = (state: State, text: string, worker: Worker = async () => ({ text: 'ok' })) =>
-  command(state, text, () => {}, new AbortController().signal, worker)
+  command(state, text, () => {}, worker)
 const wall = (text: string): number => Date.parse('2026-12-21T' + text + ':00+08:00')
 const counts = { prompt_tokens: 1000000, completion_tokens: 1000000, prompt_cache_hit_tokens: 500000, prompt_cache_miss_tokens: 500000 }
 const answer = (hour: string): WorkerReply => ({ text: 'yes', usage: flashUsage(counts, wall(hour)) })
@@ -131,6 +131,15 @@ test('/demo 0 reports one local read for the bundle', async () => {
   await send(s, '/demo 0')
   assert(s.log.some(line => line.includes('1 local read')))
   assert(!s.log.some(line => line.includes('1 local reads')))
+})
+
+test('terminal help no longer advertises Ctrl+C cancellation', async () => {
+  const s = newState()
+  await send(s, '/help')
+  const help = s.log.join('\n')
+  assert.match(help, /\/quit exits/)
+  assert.doesNotMatch(help, /Ctrl\+C/)
+  assert.doesNotMatch(stripVTControlCharacters(render(s, 100, 30)), /Ctrl\+C|\^C/)
 })
 
 test('usage sidebar counts Claude calls and the agents tab marks the provider', async () => {

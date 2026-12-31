@@ -42,8 +42,7 @@ async function main(): Promise<void> {
   } })
   if (values.help || !process.argv[2] && (!process.stdin.isTTY || !process.stdout.isTTY)) return console.log(help)
   if (!process.argv[2]) return (await import('./ui/terminal.ts')).start()
-  const controller = new AbortController()
-  const opts: RunOptions = { signal: controller.signal }
+  const opts: RunOptions = {}
   for (const [flag, field] of [['concurrency','concurrency'],['timeout','timeout'],['max-calls','maxCalls']] as const) {
     if (values[flag] !== undefined) opts[field] = Number(values[flag])
   }
@@ -58,20 +57,12 @@ async function main(): Promise<void> {
   if (command === 'ask') tasks = [{ id: 'answer', prompt: args.slice(1).join(' ') }]
   else if (args.join(' ') === 'swarm' || args.join(' ') === 'delegate consult') tasks = await readPlan()
   else if (command !== 'demo' || args.length !== 1) throw Error('Invalid command. See --help')
-  const cancel = () => controller.abort()
-  process.on('SIGINT', cancel)
-  process.on('SIGTERM', cancel)
-  try {
-    const result: BatchResult & { provider?: string; plan?: DemoPlan } = tasks
-      ? await run(tasks, workerFor(provider), opts)
-      : await demo(opts, Number(values.wait ?? 80))
-    result.provider = tasks ? provider : 'local'
-    console.log(JSON.stringify(result, null, 2))
-    process.exitCode = controller.signal.aborted ? 130 : result.ok ? 0 : 1
-  } finally {
-    process.off('SIGINT', cancel)
-    process.off('SIGTERM', cancel)
-  }
+  const result: BatchResult & { provider?: string; plan?: DemoPlan } = tasks
+    ? await run(tasks, workerFor(provider), opts)
+    : await demo(opts, Number(values.wait ?? 80))
+  result.provider = tasks ? provider : 'local'
+  console.log(JSON.stringify(result, null, 2))
+  process.exitCode = result.ok ? 0 : 1
 }
 
 main().catch((err: unknown) => {

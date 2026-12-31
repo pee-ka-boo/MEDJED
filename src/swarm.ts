@@ -89,7 +89,7 @@ interface CacheEntry {
 }
 
 export async function run(questions: readonly Question[], worker: Worker, {
-  concurrency = 2, maxCalls = 32, timeout = 120000, signal, onChange = () => {},
+  concurrency = 2, maxCalls = 32, timeout = 120000, onChange = () => {},
 }: RunOptions = {}): Promise<BatchResult> {
   const tasks = validate(questions)
   // Reject invalid consultation input before sending even the first row or spending a call.
@@ -107,17 +107,11 @@ export async function run(questions: readonly Question[], worker: Worker, {
     stopNotified = true
     notifyStop()
   }
-  const stop = (): void => {
-    if (!batch.signal.aborted) batch.abort(new Error('Cancelled'))
-    signalStop()
-  }
   const deadline = (): void => {
     if (!batch.signal.aborted) batch.abort(new Error('Batch deadline exceeded'))
     signalStop()
   }
   const timer = setTimeout(deadline, timeout)
-  if (signal?.aborted) stop()
-  else signal?.addEventListener('abort', stop, { once: true })
   const requiredIds = new Set(tasks.filter(task => !task.optional).map(task => task.id))
   // Required work is admitted before optional branches; plan order is preserved inside each group.
   const pending = new Set<Task>([...tasks.filter(task => !task.optional), ...tasks.filter(task => task.optional)])
@@ -305,6 +299,5 @@ export async function run(questions: readonly Question[], worker: Worker, {
       usage, results }
   } finally {
     clearTimeout(timer)
-    signal?.removeEventListener('abort', stop)
   }
 }

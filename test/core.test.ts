@@ -180,22 +180,6 @@ test('a failed call is charged once, partial counts stay unknown and reuse consu
   assert.equal(batch.results[3].ok, true)
 })
 
-test('cancellation before dispatch and in flight leaves no unreported rows', async () => {
-  const tasks = [task('a'), task('b')]
-  const controller = new AbortController()
-  const worker: Worker = async (_, signal) => {
-    controller.abort()
-    signal.throwIfAborted()
-    return { text: '' }
-  }
-  for (const calls of [1, 0]) {
-    const batch = await run(tasks, worker, { signal: controller.signal, concurrency: 1 })
-    assert.equal(batch.usage.calls, calls)
-    assert.deepEqual(batch.results.map(row => row.status), ['cancelled','cancelled'])
-    assert.equal(batch.complete, false)
-  }
-})
-
 test('one deadline covers all running and queued work', async () => {
   const batch = await run([task('a'), task('b'), task('c')], async (_, signal) => {
     return await delay(2000, { text: 'too late' }, { signal })
@@ -323,15 +307,8 @@ test('the local document example changes its plan without changing the verified 
 
 test('overlapping batches in one process isolate cancellation, answers and usage', async () => {
   const tasks = [task('same')]
-  const source = new AbortController()
-  const gate = Promise.withResolvers<void>()
-  const left = run(tasks, async () => {
-    await gate.promise
-    return { text: 'left', usage: { input: 13, output: 2 } }
-  }, { signal: source.signal })
+  const left = run(tasks, async () => await new Promise<never>(() => {}), { timeout: 20 })
   const right = run(tasks, async () => {
-    source.abort()
-    gate.resolve()
     return { text: 'right', usage: { input: 7, output: 3 } }
   })
   const [a,b] = await Promise.all([left,right])

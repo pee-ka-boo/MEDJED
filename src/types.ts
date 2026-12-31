@@ -87,7 +87,6 @@ export interface RunOptions {
   concurrency?: number
   maxCalls?: number
   timeout?: number
-  signal?: AbortSignal
   onChange?: (row: RowEvent) => void
 }
 
